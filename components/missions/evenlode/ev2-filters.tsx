@@ -14,7 +14,7 @@ import { EV_STATUS, StatusDot } from "./status";
 export interface V2Filters { statuses: EvStatus[]; fields: string[]; owners: string[]; categories: string[] }
 type Group = keyof V2Filters;
 
-export const V2_DEFAULT_STATUSES: EvStatus[] = [...EV_STATUS_ORDER];
+export const V2_DEFAULT_STATUSES: EvStatus[] = EV_STATUS_ORDER.filter((s) => s !== "completed" && s !== "cancelled");
 export const v2Default = (): V2Filters => ({ statuses: V2_DEFAULT_STATUSES, fields: [], owners: [], categories: [] });
 export const isV2Default = (f: V2Filters) =>
   f.fields.length === 0 && f.owners.length === 0 && f.categories.length === 0
@@ -36,7 +36,7 @@ interface Option { value: string; label: string; count: number; icon?: React.Rea
  * - optional search that also matches each option's hint (e.g. a field's ID, "EV-01"); no heavy focus ring;
  * - whole rows are clickable, with hover; checkboxes keep a visible border;
  * - ticked options are listed first (ordered when the popover opens, so rows don't jump while you tick);
- * - a "Missions" column header explains the counts; a footer has Select all and Clear;
+ * - counts have a "N missions" tooltip; a footer has Select all and Clear;
  * - the chip names a single choice ("Field · Mill Ground") or counts several ("Field · 2").
  */
 function MultiFilter({ label, noun, options, selected, onChange, searchable, variant = "chip", showCountAlways, changed, note, onReset }: {
@@ -101,11 +101,7 @@ function MultiFilter({ label, noun, options, selected, onChange, searchable, var
             />
           </div>
         )}
-        <div className="flex items-center justify-between px-4 pt-2.5 pb-1 text-xs text-muted-foreground">
-          <span>{selected.length > 0 && !showCountAlways ? `${selected.length} selected` : label}</span>
-          <span>Missions</span>
-        </div>
-        <div role="group" aria-label={label} className="flex max-h-[264px] flex-col overflow-y-auto px-2 pb-2">
+        <div role="group" aria-label={label} className="flex max-h-[264px] flex-col overflow-y-auto p-2">
           {shown.map((o) => {
             const id = `v2f-${label}-${o.value}`;
             return (
@@ -153,7 +149,7 @@ export function useV2FilterOptions(all: EvMission[], value: V2Filters, query: st
     value: s, label: EV_STATUS[s].label, count: count("statuses", s), icon: <StatusDot status={s} size={12} />,
   }));
   const fieldOptions: Option[] = uniq(all.map((m) => m.field)).sort((a, b) => fieldName(a).localeCompare(fieldName(b)))
-    .map((f) => ({ value: f, label: fieldName(f), hint: fieldByParcel(f)?.id, count: count("fields", f) }));
+    .map((f) => ({ value: f, label: fieldName(f), count: count("fields", f) }));
   const owners = uniq(all.map((m) => m.owner).filter((o): o is string => !!o)).sort();
   const ownerOptions: Option[] = [...owners.map((o) => ({ value: o, label: o, count: count("owners", o) })),
     { value: NONE, label: "Unassigned", count: count("owners", NONE), muted: true }];
@@ -174,7 +170,7 @@ export function EvFilterBar({ all, value, onChange, query, className = "" }: {
         changed={value.statuses.length !== V2_DEFAULT_STATUSES.length || !V2_DEFAULT_STATUSES.every((x) => value.statuses.includes(x))}
         onReset={() => set("statuses")(V2_DEFAULT_STATUSES)}
       />
-      <MultiFilter label="Field" noun="fields" options={o.fieldOptions} selected={value.fields} onChange={set("fields")} searchable note="Only fields with missions are listed." />
+      <MultiFilter label="Field" noun="fields" options={o.fieldOptions} selected={value.fields} onChange={set("fields")} />
       <MultiFilter label="Owner" noun="owners" options={o.ownerOptions} selected={value.owners} onChange={set("owners")} />
       <MultiFilter label="Category" noun="categories" options={o.categoryOptions} selected={value.categories} onChange={set("categories")} />
       {!isV2Default(value) && (
@@ -193,7 +189,7 @@ export function HeaderFilter({ group, all, value, onChange, query }: {
   const o = useV2FilterOptions(all, value, query);
   const cfg = {
     statuses: { label: "Status", noun: "statuses", options: o.statusOptions },
-    fields: { label: "Field", noun: "fields", options: o.fieldOptions, searchable: true, note: "Only fields with missions are listed." },
+    fields: { label: "Field", noun: "fields", options: o.fieldOptions },
     owners: { label: "Owner", noun: "owners", options: o.ownerOptions }, categories: { label: "Category", noun: "categories", options: o.categoryOptions },
   }[group] as { label: string; noun: string; options: Option[]; searchable?: boolean; note?: string };
   return (
