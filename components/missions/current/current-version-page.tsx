@@ -35,7 +35,7 @@ function CurrentSidebar({ collapsed, onCollapsedChange }: { collapsed: boolean; 
   );
   return (
     <aside
-      className={`sticky top-11 z-20 h-[calc(100vh-2.75rem)] flex-none transition-[width] duration-200 motion-reduce:transition-none max-md:hidden ${
+      className={`sticky top-0 z-20 h-screen flex-none transition-[width] duration-200 motion-reduce:transition-none max-md:hidden ${
         collapsed ? "w-[72px]" : "w-64"
       }`}
     >
