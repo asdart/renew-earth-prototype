@@ -1,0 +1,106 @@
+/* RenewEarth — generated from tokens.json */
+:root, [data-theme="light"] {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.129 0.041 264.695);
+  --card: oklch(1 0 0);
+  --card-muted: oklch(0.984 0.003 247.858);
+  --card-foreground: oklch(0.129 0.041 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.041 264.695);
+  --primary: oklch(0.514 0.131 294.333);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.923 0.039 288.772);
+  --secondary-foreground: oklch(0.368 0.088 295.019);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.372 0.039 257.287);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.04 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.577 0.245 27.325);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.711 0.035 256.788);
+  --ring: oklch(0.711 0.035 256.788);
+  --border-strong: oklch(0.711 0.035 256.788);
+  --border-primary: oklch(0.514 0.131 294.333);
+  --border-divider: oklch(0.827 0 0);
+  --hover-primary: oklch(0.784 0.054 297.182);
+  --hover-primary-accent: oklch(0.368 0.088 295.019);
+  --hover-neutral: oklch(0.968 0.007 247.896);
+  --background-muted: oklch(0.968 0.007 247.896);
+  --background-card-muted: oklch(0.984 0.003 247.858);
+  --brand-100: oklch(0.923 0.039 288.772);
+  --brand-200: oklch(0.784 0.054 297.182);
+  --brand-500: oklch(0.514 0.131 294.333);
+  --brand-700: oklch(0.368 0.088 295.019);
+  --brand-900: oklch(0.230 0.046 296.020);
+  --primary-light: #6d55aa;
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.041 264.695);
+  --sidebar-primary: oklch(0.514 0.131 294.333);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.04 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.711 0.035 256.788);
+  --sidebar-background: oklch(0.984 0.003 247.858);
+  --annotation: oklch(0.55 0.2 256);
+  --annotation-deep: oklch(0.46 0.2 256);
+  --confidence-high: oklch(0.575 0.134 165.65);
+  --confidence-medium: var(--chart-4);
+  --confidence-low: var(--destructive);
+  --plant-line: var(--confidence-high);
+  --plant-fg: oklch(0.455 0.11 165.65);
+  --mobile-text: #11181c;
+  --mobile-background: #ffffff;
+  --mobile-tint: #6039b3;
+  --mobile-danger: #ef4444;
+  --mobile-warning: #d97706;
+  --mobile-success: #10b981;
+  --mobile-icon: #687076;
+  --mobile-glass-background: rgba(120, 120, 128, 0.08);
+  --mobile-tab-icon-default: #687076;
+  --mobile-tab-icon-selected: var(--mobile-tint);
+  --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+[data-theme="dark"] {
+  --mobile-text: #ecedee;
+  --mobile-background: #151718;
+  --mobile-warning: #f59e0b;
+  --mobile-icon: #9ba1a6;
+  --mobile-glass-background: rgba(0, 0, 0, 0.36);
+  --mobile-tab-icon-default: #9ba1a6;
+  --mobile-tab-icon-selected: var(--mobile-tint);
+}
+:root {
+  --spacing: 0.25rem;
+  --space-1: 4px;
+  --space-1\.5: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius: 0.625rem;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-xl: 14px;
+  --radius-full: 9999px;
+  --font-sans: Inter, sans-serif;
+  --font-mono: Inter, sans-serif;
+  --font-serif: ui-serif, serif;
+}
+.display { font-family: var(--font-sans); font-size: 30px; line-height: 36px; font-weight: 700; }
+.page-title { font-family: var(--font-sans); font-size: 24px; line-height: 32px; font-weight: 600; }
+.section-title { font-family: var(--font-sans); font-size: 18px; line-height: 28px; font-weight: 600; }
+.body-lg { font-family: var(--font-sans); font-size: 16px; line-height: 24px; font-weight: 400; }
+.body { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
+.label { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 500; }
+.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 500; }

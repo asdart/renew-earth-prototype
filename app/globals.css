@@ -1,0 +1,249 @@
+@import "tailwindcss";
+/* RenewEarth design system: tokens, then the component styles (Inter + the utilities the components use). */
+@import "../vendor/renew-earth/tokens.css";
+@import "../vendor/renew-earth/bundle.css";
+
+@source not "../vendor";
+
+/* Expose the RenewEarth tokens to Tailwind, the way packages/ui does. */
+@theme inline {
+  --font-sans: var(--font-inter), Inter, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+  --color-hover-neutral: var(--hover-neutral);
+  --color-background-muted: var(--background-muted);
+  --color-brand-100: var(--brand-100);
+  --color-sidebar: var(--sidebar-background);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-border: var(--sidebar-border);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius-xl);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+}
+
+html, body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); }
+:root { --font-sans: var(--font-inter), Inter, sans-serif; }
+
+/* MapLibre's "how to zoom" hint, shown when someone scrolls over a map without ⌘/Ctrl.
+   Restyled from its default big white text to a design-system pill on a light scrim. */
+.maplibregl-map .maplibregl-cooperative-gesture-screen {
+  background: rgb(15 23 42 / 0.28);
+  font: 500 14px/20px var(--font-sans);
+  padding: 16px;
+}
+.maplibregl-map .maplibregl-cooperative-gesture-screen > div {
+  background: rgb(15 23 42 / 0.88);
+  color: #fff;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  box-shadow: var(--shadow-md);
+}
+@media (prefers-reduced-motion: reduce) {
+  .maplibregl-map .maplibregl-cooperative-gesture-screen { transition: none !important; }
+}
+/* MapLibre gives the hint z-index 99999. Each map frame is `isolate`, so it stays inside the map;
+   z-index 1 puts it above the map's pins and lines but under the map's cards and buttons (z-[2]). */
+.maplibregl-map .maplibregl-cooperative-gesture-screen { z-index: 1; }
+
+/* The design-system CSS clips horizontal overflow on BOTH html and body. With html clipped, a
+   dropdown/drawer's scroll lock (overflow: hidden on body) turns body into its own scroll box, so
+   sticky elements (Compare bar, header, sidebar) stop sticking and jump. Clipping body only keeps
+   the "no sideways scroll" behaviour, because body's overflow then applies to the window. */
+html { overflow-x: visible; }
+
+/* transitions.dev: plus-menu morph (status legend: the circle button becomes the card) */
+:root {
+  --morph-open-dur: 350ms;
+  --morph-close-dur: 250ms;
+  --morph-ease: cubic-bezier(0.34, 1.25, 0.64, 1);
+  --morph-close-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --morph-fade-dur: 200ms;
+  --morph-slide: 24px;
+  --morph-scale: 0.97;
+  --morph-blur: 2px;
+}
+.t-morph {
+  position: absolute; bottom: 13px; left: 13px; z-index: 2;
+  width: 36px; height: 36px; border-radius: 18px; overflow: hidden;
+  transition: width var(--morph-close-dur) var(--morph-close-ease), height var(--morph-close-dur) var(--morph-close-ease), border-radius var(--morph-close-dur) var(--morph-close-ease);
+}
+.t-morph[data-open="true"] {
+  width: 236px; height: var(--morph-h, 196px); border-radius: 12px;
+  transition: width var(--morph-open-dur) var(--morph-ease), height var(--morph-open-dur) var(--morph-ease), border-radius var(--morph-open-dur) var(--morph-ease);
+}
+.t-morph-btn {
+  position: absolute; left: 0; bottom: 0; width: 34px; height: 34px;
+  display: grid; place-items: center; background: transparent; border: 0; cursor: pointer;
+  transition: opacity var(--morph-fade-dur) var(--morph-close-ease), transform var(--morph-open-dur) var(--morph-close-ease), filter var(--morph-fade-dur) var(--morph-close-ease);
+}
+.t-morph[data-open="true"] .t-morph-btn { opacity: 0; transform: translateX(calc(-1 * var(--morph-slide) / 2)); filter: blur(var(--morph-blur)); pointer-events: none; }
+.t-morph-menu {
+  position: absolute; left: 0; bottom: 0; width: 234px; height: calc(var(--morph-h, 196px) - 2px);
+  opacity: 0; transform: translateX(calc(-1 * var(--morph-slide))) scale(var(--morph-scale)); transform-origin: bottom left; filter: blur(var(--morph-blur)); pointer-events: none;
+  transition: opacity var(--morph-fade-dur) var(--morph-close-ease), transform var(--morph-open-dur) var(--morph-close-ease), filter var(--morph-fade-dur) var(--morph-close-ease);
+}
+.t-morph[data-open="true"] .t-morph-menu { opacity: 1; transform: none; filter: blur(0); pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .t-morph, .t-morph-btn, .t-morph-menu { transition: none !important; }
+}
+
+/* transitions.dev: accordion expand (task rows under a mission) */
+:root {
+  --acc-expand: 250ms;
+  --acc-collapse: 250ms;
+  --acc-chevron: 250ms;
+  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.t-acc-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--acc-collapse) var(--acc-ease); }
+.t-acc[data-open="true"] .t-acc-panel { grid-template-rows: 1fr; transition: grid-template-rows var(--acc-expand) var(--acc-ease); }
+.t-acc-panel-inner { overflow: hidden; opacity: 0; filter: blur(2px); transition: opacity var(--acc-collapse) var(--acc-ease), filter var(--acc-collapse) var(--acc-ease); }
+.t-acc[data-open="true"] .t-acc-panel-inner { opacity: 1; filter: blur(0); transition: opacity var(--acc-expand) var(--acc-ease), filter var(--acc-expand) var(--acc-ease); }
+.t-acc-chevron { display: inline-flex; transform: scaleY(1); transform-origin: center; transition: transform var(--acc-chevron) var(--acc-ease); }
+.t-acc-chevron path { vector-effect: non-scaling-stroke; }
+.t-acc[data-open="true"] .t-acc-chevron { transform: scaleY(-1); }
+@media (prefers-reduced-motion: reduce) {
+  .t-acc-panel, .t-acc-panel-inner, .t-acc-chevron { transition: none !important; }
+}
+
+/* transitions.dev: notification badge (bell) */
+:root {
+  --badge-slide-dur: 260ms;
+  --badge-pop-dur: 500ms;
+  --badge-pop-close-dur: 180ms;
+  --badge-fade-dur: 400ms;
+  --badge-fade-close-dur: 180ms;
+  --badge-blur: 2px;
+  --badge-offset-x: -8.2px;
+  --badge-offset-y: 12.4px;
+  --badge-slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --badge-pop-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --badge-close-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes t-badge-slide-in {
+  from { transform: translate(var(--badge-offset-x), var(--badge-offset-y)); }
+  to   { transform: translate(0, 0); }
+}
+.t-badge { position: absolute; top: -4px; right: -5px; pointer-events: none; will-change: transform; }
+.t-badge[data-open="true"] { animation: t-badge-slide-in var(--badge-slide-dur) var(--badge-slide-ease); }
+.t-badge-dot {
+  display: block; transform-origin: center; transform: scale(1); opacity: 1; filter: blur(0);
+  transition: transform var(--badge-pop-dur) var(--badge-pop-ease), opacity var(--badge-fade-dur) var(--badge-pop-ease), filter var(--badge-pop-dur) var(--badge-pop-ease);
+  will-change: transform, opacity, filter;
+}
+.t-badge[data-open="false"] .t-badge-dot {
+  transform: scale(0); opacity: 0; filter: blur(var(--badge-blur));
+  transition: transform var(--badge-pop-close-dur) var(--badge-close-ease), opacity var(--badge-fade-close-dur) var(--badge-close-ease), filter var(--badge-pop-close-dur) var(--badge-close-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  .t-badge, .t-badge-dot { animation: none !important; transition: none !important; }
+}
+
+/* Airbnb-style mission markers (Evenlode "pills" map version) */
+.air-marker { will-change: transform; }
+.air-hit {
+  position: absolute; left: 0; top: 0; width: 14px; height: 14px; translate: -50% -50%;
+  padding: 0; border: 0; background: none; cursor: pointer;
+}
+.air-pill {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px 0 5px; white-space: nowrap;
+  border-radius: 9999px; background: #fff; color: #222; font-size: 13px; font-weight: 600; line-height: 1;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.18);
+  scale: 1; opacity: 1;
+  transition: scale 150ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms ease, background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+.air-pill-icon { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 9999px; color: #fff; flex: none; }
+.air-pill-icon[data-status="inProgress"], .air-pill-icon[data-status="waitingUpload"], .air-pill-icon[data-status="photosUploaded"],
+.air-dot[data-status="inProgress"], .air-dot[data-status="waitingUpload"], .air-dot[data-status="photosUploaded"] { background: linear-gradient(#3b82f6, #1d4ed8); }
+.air-pill-icon[data-status="completed"], .air-dot[data-status="completed"] { background: linear-gradient(#00cd89, #009966); }
+.air-pill-icon[data-status="notStarted"], .air-dot[data-status="notStarted"] { background: linear-gradient(#e5e5e5, #a3a3a3); color: #404040; }
+.air-pill-icon[data-status="draft"] { background: #fff; color: #404040; box-shadow: inset 0 0 0 1px #a3a3a3; }
+.air-dot[data-status="draft"] { background: #fafafa; }
+.air-pill-flag { width: 6px; height: 6px; border-radius: 9999px; background: #dc2626; margin-left: -2px; flex: none; }
+.air-dot {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 12px; height: 12px; border-radius: 9999px;
+  border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.35);
+  scale: 0.5; opacity: 0; pointer-events: none;
+  transition: scale 200ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms ease;
+}
+/* Pill ↔ dot cross-fade (zooming, or when pills would overlap). */
+.air-marker[data-mode="dot"] .air-pill { scale: 0.5; opacity: 0; pointer-events: none; }
+.air-marker[data-mode="dot"] .air-dot { scale: 1; opacity: 1; }
+/* Hover (on the map or in the table): the pill grows a little. Selected: dark. Visited: muted. */
+.air-marker[data-hovered="true"] .air-pill, .air-hit:hover .air-pill { scale: 1.077; box-shadow: 0 0 0 1px rgba(0,0,0,0.08), 0 4px 10px rgba(0,0,0,0.22); }
+.air-marker[data-visited="true"] .air-pill { background: #f2f2f2; color: #717171; }
+.air-marker[data-selected="true"] .air-pill { background: #222; color: #fff; scale: 1.077; }
+.air-hit:focus-visible .air-pill { outline: 3px solid color-mix(in srgb, var(--ring) 50%, transparent); outline-offset: 2px; }
+/* The card pops from the pill's side. */
+@keyframes air-card-in { from { opacity: 0; scale: 0.96; } to { opacity: 1; scale: 1; } }
+.air-card { animation: air-card-in 200ms cubic-bezier(0.2, 0, 0, 1); transform-origin: top center; }
+.air-card[data-side="above"] { transform-origin: bottom center; }
+@media (prefers-reduced-motion: reduce) {
+  .air-pill, .air-dot, .air-card { transition: none !important; animation: none !important; }
+}
+.air-card[data-side="right"] { transform-origin: left center; }
+.air-card[data-side="left"] { transform-origin: right center; }
+
+/* transitions.dev "Plus to menu morph" tokens, reused for map pins grouping ↔ spreading (see ev-morph.tsx). */
+.t-pin-morph {
+  transition: transform var(--morph-open-dur) var(--morph-ease), opacity var(--morph-fade-dur) var(--morph-close-ease), filter var(--morph-fade-dur) var(--morph-close-ease);
+  will-change: transform, opacity, filter;
+}
+.t-pin-morph[data-motion="close"] {
+  transition: transform var(--morph-close-dur) var(--morph-close-ease), opacity var(--morph-fade-dur) var(--morph-close-ease), filter var(--morph-fade-dur) var(--morph-close-ease);
+}
+.t-pin-morph[data-motion="still"] { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .t-pin-morph { transition: none !important; }
+}
+
+/* Evenlode map hover card (MapLibre popup with class "ev-card") */
+.ev-card .maplibregl-popup-content {
+  padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+  animation: air-card-in 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+.ev-card .maplibregl-popup-tip { display: none; }
+.ev-card .maplibregl-popup-close-button { top: 6px; right: 6px; width: 24px; height: 24px; border-radius: 9999px; font-size: 16px; line-height: 1; }
+.ev-card .maplibregl-popup-close-button:hover { background: var(--background-muted); }
+@media (prefers-reduced-motion: reduce) { .ev-card .maplibregl-popup-content { animation: none; } }
+
+/* Photos panel overlay */
+@keyframes ev-fade { from { opacity: 0; } to { opacity: 1; } }
+.ev-overlay { animation: ev-fade 200ms ease; }
+@media (prefers-reduced-motion: reduce) { .ev-overlay { animation: none; } }
+
+/* transitions.dev "Toast open / close", used for the floating bulk-action bar */
+:root {
+  --toast-open: 350ms;
+  --toast-close: 250ms;
+  --toast-distance: 16px;
+  --toast-blur: 2px;
+  --toast-scale: 0.97;
+  --toast-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.t-toast {
+  opacity: 0; transform: translateY(var(--toast-distance)) scale(var(--toast-scale)); filter: blur(var(--toast-blur));
+  pointer-events: none;
+  transition: opacity var(--toast-close) var(--toast-ease), transform var(--toast-close) var(--toast-ease), filter var(--toast-close) var(--toast-ease);
+}
+.t-toast[data-open="true"] {
+  opacity: 1; transform: translateY(0) scale(1); filter: blur(0); pointer-events: auto;
+  transition: opacity var(--toast-open) var(--toast-ease), transform var(--toast-open) var(--toast-ease), filter var(--toast-open) var(--toast-ease);
+}
+@media (prefers-reduced-motion: reduce) { .t-toast { transition: none !important; } }

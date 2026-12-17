@@ -1,0 +1,28 @@
+{
+  "name": "renew-earth-web",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "next dev -p 5179",
+    "build": "next build",
+    "start": "next start -p 5179",
+    "typecheck": "tsc --noEmit",
+    "postinstall": "node -e \"require('fs').mkdirSync('public/maplibre',{recursive:true});require('fs').copyFileSync('node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs','public/maplibre/maplibre-gl-worker.mjs')\"",
+    "build:edges": "node scripts/build-parcel-edges.mjs"
+  },
+  "dependencies": {
+    "maplibre-gl": "^6.22.0",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@turf/turf": "^7.5.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2"
+  }
+}
