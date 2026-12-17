@@ -787,16 +787,7 @@ export function EvMap({ missions, showCompleted, openMissionId, hoverMissionId, 
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-muted-foreground">
-        <p className="m-0 flex items-center gap-1">
-          {ATTRIBUTION[baseMap].line}
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button aria-label="Map attribution details" className={`inline-flex cursor-pointer ${focusRing}`}><Icons.Info className="size-4" /></button>
-            </TooltipTrigger>
-            <TooltipContent>{ATTRIBUTION[baseMap].detail}</TooltipContent>
-          </Tooltip>
-        </p>
+      <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs text-muted-foreground">
         {!emptyState && (
           <p className="m-0 flex items-center gap-1" aria-live="polite">
             <span className="mr-3 inline-flex items-center gap-1"><Icons.Search className="size-3.5" aria-hidden />{zoomTip()}</span>

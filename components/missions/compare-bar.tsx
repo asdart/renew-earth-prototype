@@ -21,13 +21,16 @@ export const PLACEMENTS: { value: FilterPlacement; label: string }[] = [
   { value: "map", label: "On map" },
   { value: "headers", label: "Column headers" },
 ];
-const DEFAULT: Version = "new";
+/** Only these show in the dropdown; the others stay in code but are hidden for now. */
+const SHOWN: Version[] = ["evenlode2"];
+const OPTIONS = VERSIONS.filter((v) => SHOWN.includes(v.value));
+const DEFAULT: Version = "evenlode2";
 
 /** Keeps the chosen version in the URL (?version=…), so a comparison link can be shared. */
 export function useVersion(): [Version, (v: Version) => void] {
   const [version, setVersion] = useState<Version>(() => {
     const v = new URLSearchParams(window.location.search).get("version");
-    return VERSIONS.some((x) => x.value === v) ? (v as Version) : DEFAULT;
+    return OPTIONS.some((x) => x.value === v) ? (v as Version) : DEFAULT;
   });
   const change = useCallback((v: Version) => {
     setVersion(v);
@@ -53,7 +56,7 @@ export function CompareBar({ version, onVersionChange, placement, onPlacementCha
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {VERSIONS.map((v) => <SelectItem key={v.value} value={v.value}>{v.label}</SelectItem>)}
+          {OPTIONS.map((v) => <SelectItem key={v.value} value={v.value}>{v.label}</SelectItem>)}
         </SelectContent>
       </Select>
       <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground lg:inline">

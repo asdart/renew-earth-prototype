@@ -147,11 +147,11 @@ export function CreateMissionSheet({ open, onOpenChange, existing, onCreate, edi
           <FormField id="ev2-field" label="Field" required error={errors.field}>
             <Select value={f.field} onValueChange={(v: string) => set("field", v)}>
               <SelectTrigger id="ev2-field" className="w-full"><SelectValue placeholder="Choose a field" /></SelectTrigger>
-              {/* Alphabetical, with each field's ID, and a capped height so the long list scrolls. */}
+              {/* Alphabetical, with a capped height so the long list scrolls. */}
               <SelectContent className="max-h-72">
                 {[...EV_FIELDS].sort((a, b) => fieldName(a.parcel).localeCompare(fieldName(b.parcel))).map((x) => (
                   <SelectItem key={x.parcel} value={x.parcel}>
-                    {fieldName(x.parcel)}<span className="ml-1.5 text-xs text-muted-foreground">{x.id}</span>
+                    {fieldName(x.parcel)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -165,8 +165,8 @@ export function CreateMissionSheet({ open, onOpenChange, existing, onCreate, edi
               <Select value={f.owner || UNASSIGNED} onValueChange={(v: string) => set("owner", v === UNASSIGNED ? "" : v)}>
                 <SelectTrigger id="ev2-owner" className="w-full"><SelectValue placeholder="Assign" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={UNASSIGNED}><OwnerAvatar owner={null} size={20} /><span className="text-muted-foreground">Unassigned</span></SelectItem>
-                  {OWNERS.map((o) => <SelectItem key={o} value={o}><OwnerAvatar owner={o} size={20} />{o}</SelectItem>)}
+                  <SelectItem value={UNASSIGNED}><span className="flex items-center gap-2"><OwnerAvatar owner={null} size={20} /><span className="text-muted-foreground">Unassigned</span></span></SelectItem>
+                  {OWNERS.map((o) => <SelectItem key={o} value={o}><span className="flex items-center gap-2"><OwnerAvatar owner={o} size={20} />{o}</span></SelectItem>)}
                 </SelectContent>
               </Select>
             </FormField>
@@ -182,15 +182,6 @@ export function CreateMissionSheet({ open, onOpenChange, existing, onCreate, edi
               <Input id="ev2-due" type="date" value={toInput(f.dueDate)} min={toInput(f.startDate)} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("dueDate", fromInput(e.target.value))} />
             </FormField>
           </div>
-          <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
-            <legend className="mb-1 p-0 text-sm font-medium text-foreground">Tasks</legend>
-            {([[true, "Start and end task", "Before and after photos"], [false, "End task only", "After photos only, for work already started"]] as const).map(([v, title, sub]) => (
-              <label key={title} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm ${f.startTask === v ? "border-primary bg-secondary" : "border-border"}`}>
-                <input type="radio" name="ev2-tasks" className="mt-0.5 accent-[var(--primary)]" checked={f.startTask === v} onChange={() => set("startTask", v)} />
-                <span className="flex flex-col"><span className="font-medium text-foreground">{title}</span><span className="text-xs text-muted-foreground">{sub}</span></span>
-              </label>
-            ))}
-          </fieldset>
         </form>
         <SheetFooter className="flex flex-row items-center justify-between gap-2 border-t border-border !px-6 !py-4">
           <Button variant="outline" onClick={() => submit(false)}>{editing ? "Save draft" : "Save as draft"}</Button>
