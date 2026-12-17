@@ -4,7 +4,7 @@ import {
   Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Sheet, SheetClose,
   SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger,
 } from "@/components/ui/renew-earth";
-import { EscHint, floatingPanel, PanelOverlay } from "./floating-panel";
+import { floatingPanel, PanelOverlay } from "./floating-panel";
 import { AssetIcon } from "./asset-icon";
 import { Archive, CheckCheck } from "./lucide-extra";
 
@@ -102,7 +102,6 @@ export function NotificationsDrawer({ triggerClassName }: { triggerClassName?: s
           <SheetTitle className="text-sm leading-5 font-semibold text-sidebar-foreground">Notifications</SheetTitle>
           <SheetDescription className="sr-only">Recent activity on your missions</SheetDescription>
           <div className="flex items-center gap-1">
-            <EscHint />
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className="!size-7 !p-0" aria-label="Notification options">

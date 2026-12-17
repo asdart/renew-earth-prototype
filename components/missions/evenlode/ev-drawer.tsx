@@ -5,7 +5,7 @@ import {
 } from "@/components/ui/renew-earth";
 import { EditableTextCell } from "../editable-text-cell";
 import { CloseButton, Field, useScrollContainment } from "../mission-drawer";
-import { EscHint, floatingPanel, PanelOverlay } from "../floating-panel";
+import { floatingPanel, PanelOverlay } from "../floating-panel";
 import { ProgressRing } from "../missions-table";
 import { CategoryCell, DateCell, OwnerCell, SystemDate } from "../table-cells";
 import { TaskPhotos, type PhotoReview } from "../task-photos";
@@ -126,7 +126,6 @@ function TaskView({ m, t, photos, onPhotosChange, onBack, onOpenTask, titleRef }
             </Button>
           ) : <span className="truncate text-sm text-muted-foreground">{m.name}</span>}
           <div className="flex items-center gap-2">
-            {!onBack && <EscHint />}
             <CloseButton label="Close task" />
           </div>
         </div>

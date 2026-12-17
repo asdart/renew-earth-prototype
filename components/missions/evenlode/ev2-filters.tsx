@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { Button, Checkbox, Icons, Input, Popover, PopoverContent, PopoverTrigger } from "@/components/ui/renew-earth";
-import { EV_STATUS_ORDER, fieldName, type EvMission, type EvStatus } from "./data";
+import { EV_STATUS_ORDER, fieldByParcel, fieldName, type EvMission, type EvStatus } from "./data";
 import { matchesSearch, NONE } from "./filters";
 import { EV_STATUS, StatusDot } from "./status";
 
@@ -29,27 +29,56 @@ export function matchesV2(m: EvMission, f: V2Filters, skip?: Group) {
 }
 export const visibleV2 = (all: EvMission[], f: V2Filters, query: string) => all.filter((m) => matchesV2(m, f) && matchesSearch(m, query));
 
-interface Option { value: string; label: string; count: number; icon?: React.ReactNode; muted?: boolean }
+interface Option { value: string; label: string; count: number; icon?: React.ReactNode; muted?: boolean; hint?: string }
 
-function MultiFilter({ label, options, selected, onChange, searchable, variant = "chip", showCountAlways, changed }: {
+/*
+ * A filter chip (or column-header icon) with a popover list of options:
+ * - optional search that also matches each option's hint (e.g. a field's ID, "EV-01"); no heavy focus ring;
+ * - whole rows are clickable, with hover; checkboxes keep a visible border;
+ * - ticked options are listed first (ordered when the popover opens, so rows don't jump while you tick);
+ * - a "Missions" column header explains the counts; a footer has Select all and Clear;
+ * - the chip names a single choice ("Field · Mill Ground") or counts several ("Field · 2").
+ */
+function MultiFilter({ label, noun, options, selected, onChange, searchable, variant = "chip", showCountAlways, changed, note, onReset }: {
   label: string; options: Option[]; selected: string[]; onChange: (v: string[]) => void;
+  /** Plural used in the search placeholder and empty state ("fields"). */
+  noun?: string;
   searchable?: boolean; variant?: "chip" | "header"; showCountAlways?: boolean; changed?: boolean;
+  /** A short note under the list (e.g. which options are left out). */
+  note?: string;
+  /** Status: "Reset" back to the default selection instead of clearing. */
+  onReset?: () => void;
 }) {
   const [q, setQ] = useState("");
-  const shown = options.filter((o) => o.label.toLowerCase().includes(q.trim().toLowerCase()));
+  const [order, setOrder] = useState<string[]>([]);
+  const plural = noun ?? `${label.toLowerCase()}s`;
+  const needle = q.trim().toLowerCase();
+  const rank = (v: string) => { const i = order.indexOf(v); return i === -1 ? Infinity : i; };
+  const shown = options
+    .filter((o) => !needle || o.label.toLowerCase().includes(needle) || o.hint?.toLowerCase().includes(needle))
+    .sort((x, y) => rank(x.value) - rank(y.value));
   const toggle = (v: string, on: boolean) => onChange(on ? [...selected, v] : selected.filter((x) => x !== v));
   const active = changed ?? selected.length > 0;
+  const single = !showCountAlways && selected.length === 1 ? options.find((o) => o.value === selected[0]) : undefined;
+  const allSelected = options.length > 0 && options.every((o) => selected.includes(o.value));
   return (
-    <Popover onOpenChange={(o: boolean) => { if (!o) setQ(""); }}>
+    <Popover onOpenChange={(o: boolean) => {
+      if (o) setOrder(options.filter((x) => selected.includes(x.value)).map((x) => x.value)); // ticked first, frozen while open
+      else setQ("");
+    }}>
       <PopoverTrigger asChild>
         {variant === "chip" ? (
           <Button
             variant="outline" size="sm" aria-label={`Filter by ${label}${active ? `, ${selected.length} selected` : ""}`}
-            className={`!h-8 !rounded-full !border-border-strong ${active ? "!bg-secondary !text-secondary-foreground" : ""}`}
+            className={`!h-8 !max-w-[240px] !rounded-full ${active ? "!border-[color-mix(in_srgb,var(--primary)_30%,transparent)] !bg-secondary !text-secondary-foreground" : ""}`}
           >
             {label}
-            {(active || showCountAlways) && <span className="rounded-full bg-background px-1.5 text-xs tabular-nums text-foreground">{selected.length}</span>}
-            <Icons.ChevronDown className="size-3.5 opacity-60" />
+            {single ? (
+              <span className="min-w-0 truncate font-normal">· {single.label}</span>
+            ) : (active || showCountAlways) && (
+              <span className="rounded-full bg-background px-1.5 text-xs tabular-nums text-foreground">{selected.length}</span>
+            )}
+            <Icons.ChevronDown className="size-3.5 flex-none opacity-60" />
           </Button>
         ) : (
           <button
@@ -61,37 +90,53 @@ function MultiFilter({ label, options, selected, onChange, searchable, variant =
           </button>
         )}
       </PopoverTrigger>
-      <PopoverContent align="start" className="z-50 w-[248px] p-2">
+      <PopoverContent align="start" sideOffset={6} className="z-50 flex w-[264px] flex-col overflow-hidden !p-0">
         {searchable && (
-          <div className="relative mb-1">
-            <Icons.Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <div className="relative border-b border-border p-2">
+            <Icons.Search className="pointer-events-none absolute top-1/2 left-4.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
-              value={q} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQ(e.target.value)} placeholder={`Search ${label.toLowerCase()}`}
-              aria-label={`Search ${label.toLowerCase()}`} className="!h-8 !pl-8 text-sm"
+              value={q} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQ(e.target.value)} placeholder={`Search ${plural}`}
+              aria-label={`Search ${plural}`}
+              className="!h-8 !border-transparent !bg-background-muted !pl-8 text-sm !shadow-none focus-visible:!border-ring focus-visible:!ring-0"
             />
           </div>
         )}
-        <div role="group" aria-label={label} className="flex max-h-[280px] flex-col overflow-y-auto">
+        <div className="flex items-center justify-between px-4 pt-2.5 pb-1 text-xs text-muted-foreground">
+          <span>{selected.length > 0 && !showCountAlways ? `${selected.length} selected` : label}</span>
+          <span>Missions</span>
+        </div>
+        <div role="group" aria-label={label} className="flex max-h-[264px] flex-col overflow-y-auto px-2 pb-2">
           {shown.map((o) => {
             const id = `v2f-${label}-${o.value}`;
             return (
-              <div key={o.value} className="flex h-8 items-center gap-2.5 rounded-md px-2 hover:bg-background-muted">
+              <label key={o.value} htmlFor={id} className="flex h-9 flex-none cursor-pointer items-center gap-2.5 rounded-md px-2 text-sm text-foreground hover:bg-background-muted">
                 <Checkbox id={id} checked={selected.includes(o.value)} onCheckedChange={(v: boolean | "indeterminate") => toggle(o.value, v === true)} />
-                <label htmlFor={id} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-sm text-foreground">
-                  {o.icon}
-                  <span className={`flex-1 truncate ${o.muted ? "text-muted-foreground" : ""}`}>{o.label}</span>
-                  <span className="text-xs text-muted-foreground tabular-nums">{o.count}</span>
-                </label>
-              </div>
+                {o.icon}
+                <span className={`min-w-0 flex-1 truncate ${o.muted ? "text-muted-foreground" : ""}`}>
+                  {o.label}{o.hint && <span className="ml-1.5 text-xs text-muted-foreground">{o.hint}</span>}
+                </span>
+                <span className="text-xs text-muted-foreground tabular-nums" title={`${o.count} ${o.count === 1 ? "mission" : "missions"}`}>{o.count}</span>
+              </label>
             );
           })}
-          {shown.length === 0 && <p className="m-0 px-2 py-3 text-sm text-muted-foreground">No matches</p>}
+          {shown.length === 0 && (
+            <p className="m-0 px-2 py-4 text-center text-sm text-muted-foreground">No {plural} match “{q.trim()}”</p>
+          )}
         </div>
-        {selected.length > 0 && !showCountAlways && (
-          <button type="button" onClick={() => onChange([])} className="mt-1 w-full cursor-pointer rounded-md px-2 py-1.5 text-left text-xs font-medium text-primary hover:bg-background-muted">
-            Clear {label.toLowerCase()}
+        {note && <p className="m-0 px-4 pb-2 text-xs text-muted-foreground">{note}</p>}
+        <div className="flex items-center justify-between border-t border-border px-2 py-1.5">
+          <button
+            type="button" disabled={allSelected} onClick={() => onChange(options.map((o) => o.value))}
+            className="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-foreground hover:bg-background-muted disabled:cursor-default disabled:text-muted-foreground disabled:hover:bg-transparent"
+          >
+            Select all
           </button>
-        )}
+          {onReset ? (
+            <button type="button" disabled={!active} onClick={onReset} className="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-background-muted disabled:cursor-default disabled:text-muted-foreground disabled:hover:bg-transparent">Reset</button>
+          ) : (
+            <button type="button" disabled={selected.length === 0} onClick={() => onChange([])} className="cursor-pointer rounded-md px-2 py-1 text-xs font-medium text-primary hover:bg-background-muted disabled:cursor-default disabled:text-muted-foreground disabled:hover:bg-transparent">Clear</button>
+          )}
+        </div>
       </PopoverContent>
     </Popover>
   );
@@ -108,7 +153,7 @@ export function useV2FilterOptions(all: EvMission[], value: V2Filters, query: st
     value: s, label: EV_STATUS[s].label, count: count("statuses", s), icon: <StatusDot status={s} size={12} />,
   }));
   const fieldOptions: Option[] = uniq(all.map((m) => m.field)).sort((a, b) => fieldName(a).localeCompare(fieldName(b)))
-    .map((f) => ({ value: f, label: fieldName(f), count: count("fields", f) }));
+    .map((f) => ({ value: f, label: fieldName(f), hint: fieldByParcel(f)?.id, count: count("fields", f) }));
   const owners = uniq(all.map((m) => m.owner).filter((o): o is string => !!o)).sort();
   const ownerOptions: Option[] = [...owners.map((o) => ({ value: o, label: o, count: count("owners", o) })),
     { value: NONE, label: "Unassigned", count: count("owners", NONE), muted: true }];
@@ -124,10 +169,14 @@ export function EvFilterBar({ all, value, onChange, query, className = "" }: {
   const set = (g: Group) => (v: string[]) => onChange({ ...value, [g]: g === "statuses" ? (v as EvStatus[]) : v });
   return (
     <div role="group" aria-label="Filters" className={`flex flex-wrap items-center gap-2 ${className}`}>
-      <MultiFilter label="Status" options={o.statusOptions} selected={value.statuses} onChange={set("statuses")} showCountAlways changed={value.statuses.length !== V2_DEFAULT_STATUSES.length || !V2_DEFAULT_STATUSES.every((x) => value.statuses.includes(x))} />
-      <MultiFilter label="Field" options={o.fieldOptions} selected={value.fields} onChange={set("fields")} searchable />
-      <MultiFilter label="Owner" options={o.ownerOptions} selected={value.owners} onChange={set("owners")} />
-      <MultiFilter label="Category" options={o.categoryOptions} selected={value.categories} onChange={set("categories")} />
+      <MultiFilter
+        label="Status" noun="statuses" options={o.statusOptions} selected={value.statuses} onChange={set("statuses")} showCountAlways
+        changed={value.statuses.length !== V2_DEFAULT_STATUSES.length || !V2_DEFAULT_STATUSES.every((x) => value.statuses.includes(x))}
+        onReset={() => set("statuses")(V2_DEFAULT_STATUSES)}
+      />
+      <MultiFilter label="Field" noun="fields" options={o.fieldOptions} selected={value.fields} onChange={set("fields")} searchable note="Only fields with missions are listed." />
+      <MultiFilter label="Owner" noun="owners" options={o.ownerOptions} selected={value.owners} onChange={set("owners")} />
+      <MultiFilter label="Category" noun="categories" options={o.categoryOptions} selected={value.categories} onChange={set("categories")} />
       {!isV2Default(value) && (
         <button type="button" onClick={() => onChange(v2Default())} className="cursor-pointer rounded px-1 text-sm font-medium text-primary hover:underline focus-visible:outline-3 focus-visible:outline-ring/50">
           Reset
@@ -143,14 +192,16 @@ export function HeaderFilter({ group, all, value, onChange, query }: {
 }) {
   const o = useV2FilterOptions(all, value, query);
   const cfg = {
-    statuses: { label: "Status", options: o.statusOptions }, fields: { label: "Field", options: o.fieldOptions, searchable: true },
-    owners: { label: "Owner", options: o.ownerOptions }, categories: { label: "Category", options: o.categoryOptions },
-  }[group] as { label: string; options: Option[]; searchable?: boolean };
+    statuses: { label: "Status", noun: "statuses", options: o.statusOptions },
+    fields: { label: "Field", noun: "fields", options: o.fieldOptions, searchable: true, note: "Only fields with missions are listed." },
+    owners: { label: "Owner", noun: "owners", options: o.ownerOptions }, categories: { label: "Category", noun: "categories", options: o.categoryOptions },
+  }[group] as { label: string; noun: string; options: Option[]; searchable?: boolean; note?: string };
   return (
     <MultiFilter
-      variant="header" label={cfg.label} options={cfg.options} searchable={cfg.searchable} selected={value[group]}
+      variant="header" label={cfg.label} noun={cfg.noun} note={cfg.note} options={cfg.options} searchable={cfg.searchable} selected={value[group]}
       onChange={(v) => onChange({ ...value, [group]: group === "statuses" ? (v as EvStatus[]) : v })}
       showCountAlways={group === "statuses"} changed={group === "statuses" ? !isV2Default(value) : undefined}
+      onReset={group === "statuses" ? () => onChange({ ...value, statuses: V2_DEFAULT_STATUSES }) : undefined}
     />
   );
 }

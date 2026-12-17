@@ -7,7 +7,8 @@ import {
 } from "@/components/ui/renew-earth";
 import { EV_FIELDS, EV_TODAY, fieldName, type EvMission, type EvTask } from "./data";
 import { FIELD_POINTS } from "./field-points";
-import { EscHint, floatingPanel, PanelOverlay } from "../floating-panel";
+import { OwnerAvatar } from "./owner-avatar";
+import { floatingPanel, PanelOverlay } from "../floating-panel";
 
 /* Create-mission form and cancel-mission dialog, per the PRD. */
 
@@ -129,17 +130,16 @@ export function CreateMissionSheet({ open, onOpenChange, existing, onCreate, edi
         // Selecting an option in a Select (portaled outside the panel) must not close it.
         onInteractOutside={(e: Event) => e.preventDefault()}
       >
-        <SheetHeader className="flex h-12 flex-row items-center justify-between gap-2 border-b border-border bg-background !px-4 !py-2">
+        <SheetHeader className="flex h-14 flex-row items-center justify-between gap-2 border-b border-border bg-background !px-6 !py-2">
           <SheetTitle className="text-sm leading-5 font-semibold text-sidebar-foreground">{editing ? "Edit draft" : "New mission"}</SheetTitle>
           <SheetDescription className="sr-only">{editing ? "Complete the draft and save it or publish it" : "Create a mission and save it as a draft or publish it"}</SheetDescription>
           <div className="flex items-center gap-2">
-            <EscHint />
             <SheetClose asChild>
               <Button variant="ghost" size="icon" className="!size-8 !p-0" aria-label="Close"><Icons.X /></Button>
             </SheetClose>
           </div>
         </SheetHeader>
-        <form id="ev2-create" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4" onSubmit={(e) => { e.preventDefault(); submit(true); }}>
+        <form id="ev2-create" className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-6" onSubmit={(e) => { e.preventDefault(); submit(true); }}>
           {errors.form && <Alert variant="destructive"><AlertDescription>{errors.form}</AlertDescription></Alert>}
           <FormField id="ev2-name" label="Mission name" required error={errors.name} hint="The only thing a draft needs.">
             <Input id="ev2-name" value={f.name} maxLength={80} onChange={(e: React.ChangeEvent<HTMLInputElement>) => set("name", e.target.value)} placeholder="e.g. Stock fencing – north boundary" />
@@ -147,7 +147,14 @@ export function CreateMissionSheet({ open, onOpenChange, existing, onCreate, edi
           <FormField id="ev2-field" label="Field" required error={errors.field}>
             <Select value={f.field} onValueChange={(v: string) => set("field", v)}>
               <SelectTrigger id="ev2-field" className="w-full"><SelectValue placeholder="Choose a field" /></SelectTrigger>
-              <SelectContent>{EV_FIELDS.map((x) => <SelectItem key={x.parcel} value={x.parcel}>{fieldName(x.parcel)}</SelectItem>)}</SelectContent>
+              {/* Alphabetical, with each field's ID, and a capped height so the long list scrolls. */}
+              <SelectContent className="max-h-72">
+                {[...EV_FIELDS].sort((a, b) => fieldName(a.parcel).localeCompare(fieldName(b.parcel))).map((x) => (
+                  <SelectItem key={x.parcel} value={x.parcel}>
+                    {fieldName(x.parcel)}<span className="ml-1.5 text-xs text-muted-foreground">{x.id}</span>
+                  </SelectItem>
+                ))}
+              </SelectContent>
             </Select>
           </FormField>
           <div className="grid grid-cols-2 gap-3">
@@ -158,8 +165,8 @@ export function CreateMissionSheet({ open, onOpenChange, existing, onCreate, edi
               <Select value={f.owner || UNASSIGNED} onValueChange={(v: string) => set("owner", v === UNASSIGNED ? "" : v)}>
                 <SelectTrigger id="ev2-owner" className="w-full"><SelectValue placeholder="Assign" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={UNASSIGNED}>Unassigned</SelectItem>
-                  {OWNERS.map((o) => <SelectItem key={o} value={o}>{o}</SelectItem>)}
+                  <SelectItem value={UNASSIGNED}><OwnerAvatar owner={null} size={20} /><span className="text-muted-foreground">Unassigned</span></SelectItem>
+                  {OWNERS.map((o) => <SelectItem key={o} value={o}><OwnerAvatar owner={o} size={20} />{o}</SelectItem>)}
                 </SelectContent>
               </Select>
             </FormField>
@@ -185,7 +192,7 @@ export function CreateMissionSheet({ open, onOpenChange, existing, onCreate, edi
             ))}
           </fieldset>
         </form>
-        <SheetFooter className="flex flex-row items-center justify-between gap-2 border-t border-border !p-4">
+        <SheetFooter className="flex flex-row items-center justify-between gap-2 border-t border-border !px-6 !py-4">
           <Button variant="outline" onClick={() => submit(false)}>{editing ? "Save draft" : "Save as draft"}</Button>
           <Button type="submit" form="ev2-create"><Icons.Upload />Publish</Button>
         </SheetFooter>

@@ -15,8 +15,3 @@ export function PanelOverlay({ open, onClose }: { open: boolean; onClose: () => 
   if (!open) return null;
   return <div aria-hidden onClick={onClose} className="ev-overlay fixed inset-x-0 top-11 bottom-0 z-40 bg-[rgba(15,23,42,0.24)]" />;
 }
-
-/** The small "esc" key hint shown next to a panel's close button. */
-export function EscHint() {
-  return <kbd className="rounded-md border border-border bg-background-muted px-1.5 py-0.5 font-sans text-xs leading-4 text-muted-foreground">esc</kbd>;
-}

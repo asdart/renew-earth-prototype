@@ -50,55 +50,31 @@ const hasPhotosToReview = (m: EvMission) => m.tasks.some((t) => t.kind === "phot
 const canCancel = (m: EvMission) => m.status !== "draft" && m.status !== "completed" && m.status !== "cancelled";
 
 function RowActionsCell({ m, actions }: { m: EvMission; actions: RowActions }) {
-  // No mission panel: the button is Publish (drafts) or Review (photos waiting); otherwise just the menu.
-  const primary =
-    m.status === "draft" ? { label: "Publish", icon: <Icons.Upload />, run: () => actions.onPublish(m.id), variant: "default" as const }
-    : m.status === "photosUploaded" ? { label: "Review", icon: <Images />, run: () => actions.onReview(m.id), variant: "default" as const }
-    : null;
-  const items = (
-    <>
-      {m.status === "draft" && <DropdownMenuItem onSelect={() => actions.onEdit(m.id)}><Icons.SquarePen />Edit draft</DropdownMenuItem>}
-      {m.status === "draft" && <DropdownMenuItem onSelect={() => actions.onPublish(m.id)}><Icons.Upload />Publish</DropdownMenuItem>}
-      {hasPhotosToReview(m) && <DropdownMenuItem onSelect={() => actions.onReview(m.id)}><Images />{m.status === "photosUploaded" ? "Review photos" : "View photos"}</DropdownMenuItem>}
-      {(m.status === "draft" || hasPhotosToReview(m)) && (m.status === "draft" || canCancel(m)) && <DropdownMenuSeparator />}
-      {canCancel(m) && <DropdownMenuItem variant="destructive" onSelect={() => actions.onCancel(m.id)}><Icons.X />Cancel mission</DropdownMenuItem>}
-      {m.status === "draft" && <DropdownMenuItem variant="destructive" onSelect={() => actions.onDelete(m.id)}><Icons.Trash2 />Delete draft</DropdownMenuItem>}
-    </>
-  );
+  // Every action lives in the ⋯ menu, the main one first. A small dot on the button flags rows that need
+  // the admin (a draft to publish, photos to review), so those actions aren't hidden away unnoticed.
   const hasItems = m.status === "draft" || hasPhotosToReview(m) || canCancel(m);
-  if (!primary) {
-    if (!hasItems) return null;
-    return (
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button size="icon" variant="outline" aria-label={`Actions for ${m.name}`} className="!size-8 !border-border-strong !p-0">
-            <Icons.MoreHorizontal className="size-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">{items}</DropdownMenuContent>
-      </DropdownMenu>
-    );
-  }
+  if (!hasItems) return null;
+  const needsYou = m.status === "draft" || m.status === "photosUploaded";
   return (
-    <div className="inline-flex items-center">
-      <Button
-        size="sm" variant={primary.variant} onClick={primary.run} aria-label={`${primary.label} ${m.name}`}
-        className="!h-8 !gap-1.5 !rounded-r-none !px-2.5"
-      >
-        {primary.icon}{primary.label}
-      </Button>
-      <DropdownMenu modal={false}>
-        <DropdownMenuTrigger asChild>
-          <Button
-            size="icon" variant={primary.variant} aria-label={`More actions for ${m.name}`}
-            className="!h-8 !w-7 !rounded-l-none !p-0 border-l border-l-white/30"
-          >
-            <Icons.ChevronDown className="size-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">{items}</DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger asChild>
+        <Button
+          size="icon" variant="outline" className="relative !size-8 !overflow-visible !p-0"
+          aria-label={`Actions for ${m.name}${m.status === "draft" ? " (draft to publish)" : m.status === "photosUploaded" ? " (photos to review)" : ""}`}
+        >
+          <Icons.MoreHorizontal className="size-4" />
+          {needsYou && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-primary ring-2 ring-background" />}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {m.status === "draft" && <DropdownMenuItem onSelect={() => actions.onPublish(m.id)}><Icons.Upload />Publish</DropdownMenuItem>}
+        {m.status === "draft" && <DropdownMenuItem onSelect={() => actions.onEdit(m.id)}><Icons.SquarePen />Edit draft</DropdownMenuItem>}
+        {hasPhotosToReview(m) && <DropdownMenuItem onSelect={() => actions.onReview(m.id)}><Images />{m.status === "photosUploaded" ? "Review photos" : "View photos"}</DropdownMenuItem>}
+        {(m.status === "draft" || hasPhotosToReview(m)) && (m.status === "draft" || canCancel(m)) && <DropdownMenuSeparator />}
+        {canCancel(m) && <DropdownMenuItem variant="destructive" onSelect={() => actions.onCancel(m.id)}><Icons.X />Cancel mission</DropdownMenuItem>}
+        {m.status === "draft" && <DropdownMenuItem variant="destructive" onSelect={() => actions.onDelete(m.id)}><Icons.Trash2 />Delete draft</DropdownMenuItem>}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -204,7 +180,7 @@ export function Ev2Table({
             <Input
               type="search" placeholder="Search name, field or PO number" aria-label="Search missions" value={query}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => onQueryChange(e.target.value)}
-              className="!h-8 !rounded-full !border-border-strong !pl-8 text-sm"
+              className="!h-8 !rounded-full !pl-8 text-sm"
             />
           </div>
         </div>
@@ -214,7 +190,7 @@ export function Ev2Table({
         onScrollCapture={(e) => measure(e.target as HTMLElement)}
         className="group/table relative isolate overflow-hidden rounded-md border border-border bg-background [&_table]:bg-background"
       >
-        <Table className="w-full min-w-[980px] table-fixed">
+        <Table className="w-full min-w-[1080px] table-fixed">
           <TableHeader>
             <TableRow className="bg-background">
               <TableHead className={`${th} ${pinnedHead} left-0 w-9 min-w-9 max-w-9 !pr-0`}>
@@ -234,7 +210,7 @@ export function Ev2Table({
               <TableHead className={`${th} ${wide} w-[96px] min-[1700px]:w-[6%]`}>Published</TableHead>
               <TableHead className={`${th} w-[112px] min-[1700px]:w-[8%]`}>Due Date</TableHead>
               <TableHead className={`${th} ${wide} w-[104px] min-[1700px]:w-[6%]`}>Completed</TableHead>
-              <TableHead className={`${th} ${pinnedHead} ${pinEdgeEnd} right-0 w-[132px] min-w-[132px]`}><span className="sr-only">Actions</span></TableHead>
+              <TableHead className={`${th} ${pinnedHead} ${pinEdgeEnd} right-0 w-14 min-w-14`}><span className="sr-only">Actions</span></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -269,7 +245,7 @@ export function Ev2Table({
                         onClick={() => toggleExpanded(m.id)}
                         className="-ml-1 inline-flex size-6 flex-none cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-background-muted focus-visible:outline-3 focus-visible:outline-ring/50"
                       >
-                        <span className="t-acc" data-open={isOpen}><span className="t-acc-chevron"><Icons.ChevronDown className="size-4" /></span></span>
+                        <span className="t-acc flex size-4 items-center justify-center" data-open={isOpen}><span className="t-acc-chevron"><Icons.ChevronDown className="size-4" /></span></span>
                       </button>
                       <button
                         type="button" onClick={() => toggleExpanded(m.id)} title={m.name} aria-expanded={isOpen}
@@ -312,7 +288,7 @@ export function Ev2Table({
                     ) : <SystemDate value={m.dueDate} label="Due date" />}
                   </TableCell>
                   <TableCell className={`${td} ${wide}`}><SystemDate value={m.completedDate} label="Completed date" /></TableCell>
-                  <TableCell className={`${td} ${pinnedCell} ${pinEdgeEnd} right-0 w-[132px] min-w-[132px]`}>
+                  <TableCell className={`${td} ${pinnedCell} ${pinEdgeEnd} right-0 w-14 min-w-14 text-center`}>
                     <RowActionsCell m={m} actions={actions} />
                   </TableCell>
                 </TableRow>
@@ -346,16 +322,17 @@ export function Ev2Table({
                         ) : <span className="tabular-nums">{t.due}</span>)}
                       </TableCell>
                       <TableCell className={`${sub} ${wide}`}>{cell()}</TableCell>
-                      <TableCell className={`${sub} ${pinnedCell} ${pinEdgeEnd} right-0 w-[132px] min-w-[132px]`}>
+                      <TableCell className={`${sub} ${pinnedCell} ${pinEdgeEnd} right-0 w-14 min-w-14`}>
                         {cell(hasPhotos ? (
-                          // Only the photo view opens a panel: Review while photos wait for a decision, View photos after.
+                          // Only the photo view opens a panel. Icon button, to fit the narrow actions column.
                           <Button
-                            size="sm" variant={review ? "default" : "ghost"} onClick={() => actions.onOpenTask(m.id, t.id)}
-                            className="!h-7 !gap-1.5 !rounded-full !px-2.5"
+                            size="icon" variant={review ? "default" : "ghost"} onClick={() => actions.onOpenTask(m.id, t.id)}
+                            aria-label={`${review ? "Review" : "View"} photos: ${t.name}`} title={review ? "Review photos" : "View photos"}
+                            className="!size-8 !rounded-full !p-0"
                           >
-                            <Images />{review ? "Review" : "Photos"}
+                            <Images className="size-4" />
                           </Button>
-                        ) : null)}
+                        ) : null, "justify-center")}
                       </TableCell>
                     </TableRow>
                   );
@@ -368,7 +345,7 @@ export function Ev2Table({
         {/* There's more to the right: a fade (only while it overflows and isn't scrolled to the end). */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-[132px] z-[2] w-10 bg-gradient-to-l from-background to-transparent opacity-0 transition-opacity group-data-[at-end=false]/table:opacity-100 motion-reduce:transition-none"
+          className="pointer-events-none absolute inset-y-0 right-14 z-[2] w-10 bg-gradient-to-l from-background to-transparent opacity-0 transition-opacity group-data-[at-end=false]/table:opacity-100 motion-reduce:transition-none"
         />
       </div>
     </section>

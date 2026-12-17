@@ -247,3 +247,14 @@ html { overflow-x: visible; }
   transition: opacity var(--toast-open) var(--toast-ease), transform var(--toast-open) var(--toast-ease), filter var(--toast-open) var(--toast-ease);
 }
 @media (prefers-reduced-motion: reduce) { .t-toast { transition: none !important; } }
+
+/* Lighter default borders: inputs (text, select, date, search), outline buttons and filter chips all use the
+   same light border as cards (--border). Hover and focus keep the stronger --ring colour, so fields still
+   darken when you point at or focus them. */
+:root {
+  --input: var(--border);
+  --border-strong: var(--border);
+}
+
+/* Checkboxes are controls, so they keep the stronger DS border even though inputs now use the light one. */
+[data-slot="checkbox"]:not([data-state="checked"]):not([data-state="indeterminate"]) { border-color: oklch(0.711 0.035 256.788); }
