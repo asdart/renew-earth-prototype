@@ -15,15 +15,15 @@ import { HeaderFilter, type V2Filters } from "./ev2-filters";
 import { EvStatusTag } from "./status";
 
 /*
- * v2 table, per the PRD list: mission name, tasks completed, owner, field, status, PO number, categorisation,
+ * v2 table, in the PRD order: mission name, tasks completed, owner, field, status, PO number, categorisation,
  * publish date, due date, completed date, actions. No Metric, Start date or task donut (missions have 1–2 tasks).
  * Built to fit a 1440px screen without sideways scrolling: Publish and Completed dates appear from 1536px
  * (they're in the side panel too). If it does overflow, an edge fade shows there's more.
  * Row actions are visible: one contextual button (Publish / Review photos / View) plus a menu with a caret.
  */
 
-const th = "h-10 px-2 text-sm font-medium text-foreground whitespace-nowrap";
-const td = "h-[52px] px-2 py-2 text-sm whitespace-nowrap text-muted-foreground bg-[var(--row-bg)]";
+const th = "h-10 px-2.5 text-sm font-medium text-foreground whitespace-nowrap";
+const td = "h-[52px] px-2.5 py-2 text-sm whitespace-nowrap text-muted-foreground bg-[var(--row-bg)]";
 const row =
   "group cursor-pointer [--row-bg:var(--background)] hover:not-data-[state=selected]:[--row-bg:color-mix(in_srgb,var(--muted)_50%,var(--background))] data-[state=selected]:[--row-bg:var(--brand-100)] data-[highlight=true]:not-data-[state=selected]:[--row-bg:color-mix(in_srgb,var(--muted)_50%,var(--background))]";
 const pinnedHead = "sticky z-[1] bg-background";
@@ -31,7 +31,7 @@ const pinnedCell = "sticky z-[1]";
 const pinEdge = "transition-shadow motion-reduce:transition-none group-data-[scrolled=true]/table:shadow-[inset_-1px_0_0_var(--border)]";
 const pinEdgeEnd = "transition-shadow motion-reduce:transition-none group-data-[at-end=false]/table:shadow-[inset_1px_0_0_var(--border)]";
 const INTERACTIVE = "button, a, input, [role=checkbox], [role=menuitem]";
-const wide = "max-[1699px]:hidden";
+const wide = "max-[1799px]:hidden";
 const empty = <span className="text-muted-foreground/60">—</span>;
 
 export interface RowActions {
@@ -190,7 +190,7 @@ export function Ev2Table({
         onScrollCapture={(e) => measure(e.target as HTMLElement)}
         className="group/table relative isolate overflow-hidden rounded-md border border-border bg-background [&_table]:bg-background"
       >
-        <Table className="w-full min-w-[1080px] table-fixed">
+        <Table className="w-full min-w-[1172px] table-fixed">
           <TableHeader>
             <TableRow className="bg-background">
               <TableHead className={`${th} ${pinnedHead} left-0 w-9 min-w-9 max-w-9 !pr-0`}>
@@ -200,16 +200,16 @@ export function Ev2Table({
                   onCheckedChange={(v: boolean | "indeterminate") => onSelectedChange(v === true ? new Set(rows.map((r) => r.id)) : new Set())}
                 />
               </TableHead>
-              <TableHead className={`${th} ${pinnedHead} ${pinEdge} left-9 min-[1700px]:w-[16%]`}>Name</TableHead>
-              <TableHead className={`${th} w-[140px] min-[1700px]:w-[10%]`}>{head("Owner", "owners")}</TableHead>
-              <TableHead className={`${th} w-[112px] min-[1700px]:w-[8.5%]`}>{head("Field", "fields")}</TableHead>
-              <TableHead className={`${th} w-[164px] min-[1700px]:w-[12%]`}>{head("Status", "statuses")}</TableHead>
-              <TableHead className={`${th} w-[48px] min-[1700px]:w-[4.5%]`}>Tasks</TableHead>
-              <TableHead className={`${th} w-[116px] min-[1700px]:w-[8.5%]`}>PO Number</TableHead>
-              <TableHead className={`${th} w-[112px] min-[1700px]:w-[8%]`}>{head("Category", "categories")}</TableHead>
-              <TableHead className={`${th} ${wide} w-[96px] min-[1700px]:w-[6%]`}>Published</TableHead>
-              <TableHead className={`${th} w-[112px] min-[1700px]:w-[8%]`}>Due Date</TableHead>
-              <TableHead className={`${th} ${wide} w-[104px] min-[1700px]:w-[6%]`}>Completed</TableHead>
+              <TableHead className={`${th} ${pinnedHead} ${pinEdge} left-9 !pl-7 w-[240px] min-[1800px]:w-[17.3%]`}>Name</TableHead>
+              <TableHead className={`${th} w-[58px] min-[1800px]:w-[4.2%]`}>Tasks</TableHead>
+              <TableHead className={`${th} w-[136px] min-[1800px]:w-[9.8%]`}>{head("Owner", "owners")}</TableHead>
+              <TableHead className={`${th} w-[116px] min-[1800px]:w-[8.3%]`}>{head("Field", "fields")}</TableHead>
+              <TableHead className={`${th} w-[182px] min-[1800px]:w-[13.1%]`}>{head("Status", "statuses")}</TableHead>
+              <TableHead className={`${th} w-[120px] min-[1800px]:w-[8.6%]`}>PO Number</TableHead>
+              <TableHead className={`${th} w-[116px] min-[1800px]:w-[8.3%]`}>{head("Category", "categories")}</TableHead>
+              <TableHead className={`${th} ${wide} w-[96px] min-[1800px]:w-[7.7%]`}>Published</TableHead>
+              <TableHead className={`${th} w-[112px] min-[1800px]:w-[8.1%]`}>Due Date</TableHead>
+              <TableHead className={`${th} ${wide} w-[104px] min-[1800px]:w-[7.7%]`}>Completed</TableHead>
               <TableHead className={`${th} ${pinnedHead} ${pinEdgeEnd} right-0 w-14 min-w-14`}><span className="sr-only">Actions</span></TableHead>
             </TableRow>
           </TableHeader>
@@ -238,7 +238,7 @@ export function Ev2Table({
                   <TableCell className={`${td} ${pinnedCell} left-0 w-9 min-w-9 max-w-9 !pr-0`}>
                     <Checkbox aria-label={`Select ${m.name}`} checked={selected.has(m.id)} onCheckedChange={(v: boolean | "indeterminate") => toggle(m.id, v === true)} />
                   </TableCell>
-                  <TableCell className={`${td} ${pinnedCell} ${pinEdge} left-9 font-medium !text-foreground`}>
+                  <TableCell className={`${td} ${pinnedCell} ${pinEdge} left-9 !pl-1 font-medium !text-foreground`}>
                     <div className="flex items-center gap-1">
                       <button
                         type="button" aria-expanded={isOpen} aria-label={`${isOpen ? "Hide" : "Show"} tasks of ${m.name}`}
@@ -255,6 +255,9 @@ export function Ev2Table({
                       </button>
                     </div>
                   </TableCell>
+                  <TableCell className={`${td} tabular-nums`}>
+                    <span aria-label={`${done} of ${m.tasks.length} tasks completed`}>{done}/{m.tasks.length}</span>
+                  </TableCell>
                   <TableCell className={td}>
                     <span className="inline-flex max-w-full items-center gap-1.5">
                       <OwnerAvatar owner={m.owner} />
@@ -263,9 +266,6 @@ export function Ev2Table({
                   </TableCell>
                   <TableCell className={`${td} !text-foreground`}><span className="block truncate" title={fieldName(m.field)}>{fieldName(m.field)}</span></TableCell>
                   <TableCell className={td}><EvStatusTag status={m.status} /></TableCell>
-                  <TableCell className={`${td} tabular-nums`}>
-                    <span aria-label={`${done} of ${m.tasks.length} tasks completed`}>{done}/{m.tasks.length}</span>
-                  </TableCell>
                   <TableCell className={`${td} tabular-nums !text-foreground`}>{m.poNumber ? <span className="block truncate" title={m.poNumber}>{m.poNumber}</span> : empty}</TableCell>
                   <TableCell className={`${td} !text-foreground`}>{m.category ? <span className="block truncate" title={m.category}>{m.category}</span> : empty}</TableCell>
                   <TableCell className={`${td} ${wide}`}><SystemDate value={m.publishDate} label="Publish date" /></TableCell>
@@ -297,11 +297,11 @@ export function Ev2Table({
                   const review = hasPhotos && t.approved < t.photos;
                   const sub = `${td} !h-auto !p-0 bg-[color-mix(in_srgb,var(--muted)_40%,var(--background))]`;
                   // Each cell's content sits in an accordion panel (grid 0fr → 1fr), so the row grows and shrinks smoothly.
-                  const cell = (node?: React.ReactNode, cls = "") => <div className="t-acc-panel"><div className="t-acc-panel-inner"><div className={`flex h-11 items-center px-2 ${cls}`}>{node}</div></div></div>;
+                  const cell = (node?: React.ReactNode, cls = "") => <div className="t-acc-panel"><div className="t-acc-panel-inner"><div className={`flex h-11 items-center px-2.5 ${cls}`}>{node}</div></div></div>;
                   return (
                     <TableRow key={t.id} data-task-id={t.id} data-open={isOpen} className={`t-acc group [--row-bg:var(--background)] ${isOpen ? "" : "border-b-0"}`}>
                       <TableCell className={`${sub} ${pinnedCell} left-0 w-9 min-w-9 max-w-9`}>{cell()}</TableCell>
-                      <TableCell colSpan={3} className={`${sub} ${pinnedCell} ${pinEdge} left-9 !text-foreground`}>
+                      <TableCell colSpan={4} className={`${sub} ${pinnedCell} ${pinEdge} left-9 !text-foreground`}>
                         {cell(
                           <span title={t.name} className="flex max-w-full items-center gap-2 pl-7">
                             {t.kind === "photos" ? <Icons.Camera className="size-3.5 flex-none text-muted-foreground" /> : <Icons.SquarePen className="size-3.5 flex-none text-muted-foreground" />}
@@ -310,7 +310,6 @@ export function Ev2Table({
                         )}
                       </TableCell>
                       <TableCell className={sub}>{cell(<EvStatusTag status={t.status} />)}</TableCell>
-                      <TableCell className={sub}>{cell()}</TableCell>
                       <TableCell className={sub}>{cell()}</TableCell>
                       <TableCell className={`${sub} !text-foreground`}>
                         {cell(t.kind === "photos" ? <span className="block truncate" title={`${t.photos} photos, ${t.approved} approved`}>{t.photos > 0 ? `${t.photos} photos` : "No photos"}</span> : <span className="text-muted-foreground">Work</span>)}

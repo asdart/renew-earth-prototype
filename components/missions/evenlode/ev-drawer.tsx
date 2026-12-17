@@ -116,6 +116,29 @@ function TaskView({ m, t, photos, onPhotosChange, onBack, onOpenTask, titleRef }
 }) {
   const i = m.tasks.findIndex((x) => x.id === t.id);
   const prev = m.tasks[i - 1], next = m.tasks[i + 1];
+  const pager = m.tasks.length > 1 && (
+    <div className="flex items-center justify-between border-t border-border px-5 py-3 text-xs text-muted-foreground">
+      <Button variant="ghost" size="sm" className="!h-7 !px-2" disabled={!prev} onClick={() => prev && onOpenTask(prev.id)}><Icons.ChevronLeft />Previous</Button>
+      <span className="tabular-nums">Task {i + 1} of {m.tasks.length}</span>
+      <Button variant="ghost" size="sm" className="!h-7 !px-2" disabled={!next} onClick={() => next && onOpenTask(next.id)}>Next<Icons.ChevronRight /></Button>
+    </div>
+  );
+  // Photos-only panel (Evenlode v2/v3): the task's name as the title, then just its photos.
+  if (!onBack) {
+    return (
+      <>
+        <SheetHeader className="flex flex-row items-center justify-between gap-3 border-b border-border !px-5 !py-4">
+          <SheetTitle ref={titleRef} tabIndex={-1} className="truncate text-base leading-6 font-semibold text-foreground outline-none">{t.name}</SheetTitle>
+          <SheetDescription className="sr-only">Photos for {t.name} in {m.name}</SheetDescription>
+          <CloseButton label="Close photos" />
+        </SheetHeader>
+        <div data-panel-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <TaskPhotos photos={photos} onChange={onPhotosChange} minimal />
+        </div>
+        {pager}
+      </>
+    );
+  }
   return (
     <>
       <SheetHeader className="gap-3 border-b border-border !px-5 !py-4">

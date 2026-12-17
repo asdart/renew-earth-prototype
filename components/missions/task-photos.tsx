@@ -112,28 +112,32 @@ function PhotoTile({ p, onChange }: { p: PhotoReview; onChange: (next: Partial<P
   );
 }
 
-export function TaskPhotos({ photos, onChange }: { photos: PhotoReview[]; onChange: (photos: PhotoReview[]) => void }) {
+export function TaskPhotos({ photos, onChange, minimal = false }: {
+  photos: PhotoReview[]; onChange: (photos: PhotoReview[]) => void;
+  /** Just the photos (Evenlode photo panel): no heading, progress bar or "Approve all" strip. */
+  minimal?: boolean;
+}) {
   const { total, approved, pending, rejected } = photoCounts(photos);
   const update = (i: number, next: Partial<PhotoReview>) => onChange(photos.map((p, j) => (j === i ? { ...p, ...next } : p)));
   const groups = [...new Set(photos.map((p) => p.group))];
 
   return (
-    <section aria-labelledby="task-photos-title" className="px-5 py-4">
-      <div className="mb-2 flex items-center justify-between gap-2">
+    <section aria-labelledby={minimal ? undefined : "task-photos-title"} aria-label={minimal ? "Photos" : undefined} className="px-5 py-4">
+      {!minimal && <div className="mb-2 flex items-center justify-between gap-2">
         <h3 id="task-photos-title" className="m-0 text-sm font-semibold text-foreground">Photos</h3>
         {total > 0 && (
           <span className="text-xs text-muted-foreground tabular-nums">
             {approved} of {total} approved{rejected > 0 && <span className="text-destructive"> · {rejected} rejected</span>}
           </span>
         )}
-      </div>
+      </div>}
 
       {total === 0 ? (
         <p className="m-0 text-sm text-muted-foreground">No photos uploaded yet.</p>
       ) : (
         <>
-          <Progress value={(approved / total) * 100} className="mb-3 h-1.5" aria-label={`${approved} of ${total} photos approved`} />
-          {pending > 0 && (
+          {!minimal && <Progress value={(approved / total) * 100} className="mb-3 h-1.5" aria-label={`${approved} of ${total} photos approved`} />}
+          {!minimal && pending > 0 && (
             <div className="mb-4 flex items-center justify-between gap-2 rounded-lg bg-background-muted px-3 py-2">
               <span className="text-sm text-foreground"><span className="font-medium tabular-nums">{pending}</span> waiting for review</span>
               <Button
@@ -146,7 +150,8 @@ export function TaskPhotos({ photos, onChange }: { photos: PhotoReview[]; onChan
           )}
           {groups.map((g) => (
             <div key={g} className="mb-4 last:mb-0">
-              <h4 className="m-0 mb-2 text-xs font-medium text-muted-foreground">{g}</h4>
+              {/* One group in the minimal panel repeats the panel's title (the task name), so it's left out. */}
+              {!(minimal && groups.length === 1) && <h4 className="m-0 mb-2 text-xs font-medium text-muted-foreground">{g}</h4>}
               <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-4 p-0">
                 {photos.map((p, i) => p.group === g && <PhotoTile key={p.slot} p={p} onChange={(next) => update(i, next)} />)}
               </ul>
