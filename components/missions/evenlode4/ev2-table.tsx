@@ -53,7 +53,6 @@ function RowActionsCell({ m, actions }: { m: EvMission; actions: RowActions }) {
   // the admin (a draft to publish, photos to review), so those actions aren't hidden away unnoticed.
   const hasItems = m.status === "draft" || hasPhotosToReview(m) || canCancel(m);
   if (!hasItems) return null;
-  const needsYou = m.status === "draft" || m.status === "photosUploaded";
   return (
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
@@ -62,7 +61,6 @@ function RowActionsCell({ m, actions }: { m: EvMission; actions: RowActions }) {
           aria-label={`Actions for ${m.name}${m.status === "draft" ? " (draft to publish)" : m.status === "photosUploaded" ? " (photos to review)" : ""}`}
         >
           <Icons.MoreHorizontal className="size-4" />
-          {needsYou && <span aria-hidden className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-primary ring-2 ring-background" />}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

@@ -2,7 +2,9 @@
 import { useMemo, useState } from "react";
 import { toast } from "@/components/ui/renew-earth";
 import { BulkActionBar } from "./bulk-action-bar";
-import { AppSidebar } from "../app-sidebar";
+import { Button, Icons } from "@/components/ui/renew-earth";
+import { EvSidebar } from "./ev-sidebar";
+import { fieldName } from "./data";
 import { PageHeader } from "../page-header";
 import { EV_MISSIONS, EV_SITE_NAME, EV_TODAY, type EvMission } from "./data";
 import { CancelMissionDialog, CreateMissionDialog, missingToPublish, OWNERS } from "./ev2-dialogs";
@@ -151,17 +153,38 @@ export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", 
     onDelete: (id) => { setAll((l) => l.filter((m) => m.id !== id)); setSelected((s) => { const n = new Set(s); n.delete(id); return n; }); if (openId === id) openMission(null); },
   };
 
+  // "All data": the missions on screen (filters and search applied) as a CSV.
+  const downloadAll = () => {
+    const cols = ["Mission", "PO number", "Field", "Owner", "Category", "Status", "Tasks done", "Published", "Start date", "Due date", "Completed"];
+    const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+    const rows = visible.map((m) => [m.name, m.poNumber, fieldName(m.field), m.owner ?? "Unassigned", m.category, EV_STATUS[m.status].label,
+      `${m.tasks.filter((t) => t.status === "completed").length}/${m.tasks.length}`, m.publishDate ?? "", m.startDate, m.dueDate, m.completedDate ?? ""]);
+    const csv = [cols, ...rows].map((r) => r.map((v) => esc(String(v))).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `evenlode-missions-${EV_TODAY.replace(/\//g, "-")}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    toast.success(`Downloaded ${plural(visible.length, "mission")}`, { description: "As a CSV, with the current filters and search." });
+  };
+
   const filterBar = <EvFilterBar all={all} value={filters} onChange={setFilters} query={query} />;
   const mapMatches = all.filter((m) => matchesV2(m, filters)).length;
 
   return (
     <>
       <div className="flex min-h-screen">
-        <AppSidebar customerAdmin active={active} onNavigate={setActive} collapsed={collapsed} onCollapsedChange={setCollapsed} />
-        <main className="flex min-w-0 flex-1 flex-col">
-          <PageHeader title={EV_SITE_NAME} back={false} onAddMission={() => setCreating(true)} />
+        <EvSidebar collapsed={collapsed} onCollapsedChange={setCollapsed} />
+        {/* Platform layout (Dan's example, Remote sensing style): grey page, big title, map and table in one white card. */}
+        <main className="flex min-w-0 flex-1 flex-col bg-background-muted">
+          <PageHeader
+            title={EV_SITE_NAME} back={false} muted onAddMission={() => setCreating(true)}
+            actionsBefore={<Button variant="outline" size="sm" onClick={downloadAll}><Icons.Download />All data</Button>}
+          />
           {/* Fills the screen up to ~2000px, then side whitespace. */}
-          <div className="mx-auto flex w-full max-w-[1960px] flex-col gap-8 p-8 pb-14">
+          <div className="mx-auto flex w-full max-w-[1960px] flex-col gap-5 p-8 pb-14">
+            <h1 className="m-0 text-[28px] leading-9 font-semibold tracking-[-0.5px] text-foreground">Operations evidencing</h1>
+            <div className="flex flex-col gap-8 rounded-2xl border border-border bg-background p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
             <EvMap
               missions={visible} showCompleted openMissionId={openId ?? (focusRequest && all.find((m) => m.id === focusRequest.id)?.field ? focusRequest.id : null)} hoverMissionId={hoverId}
               onOpenMission={focusMission} coverRight={openId ? 440 : 0} fitRequest={fitRequest}
@@ -188,6 +211,7 @@ export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", 
               headerFilters={placement === "headers"} toolbarFilters={placement === "table" ? filterBar : undefined}
               onReset={!isV2Default(filters) || query ? () => { setFilters(v2Default()); setQuery(""); } : undefined}
             />
+            </div>
             <p className="sr-only" aria-live="polite">{visible.length} of {mapMatches} missions shown</p>
           </div>
         </main>
