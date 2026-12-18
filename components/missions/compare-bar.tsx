@@ -25,7 +25,7 @@ export const PLACEMENTS: { value: FilterPlacement; label: string }[] = [
   { value: "headers", label: "Column headers" },
 ];
 /** Only these show in the dropdown; the others stay in code but are hidden for now. */
-const SHOWN: Version[] = ["evenlode6", "evenlode5", "evenlode4", "evenlode2", "evenlode3"];
+const SHOWN: Version[] = ["evenlode6", "evenlode5", "evenlode4"];
 const OPTIONS = VERSIONS.filter((v) => SHOWN.includes(v.value));
 const DEFAULT: Version = "evenlode4";
 
