@@ -20,8 +20,8 @@ import { EvStatusTag } from "./status";
  * Row actions are visible: one contextual button (Publish / Review photos / View) plus a menu with a caret.
  */
 
-const th = "h-10 px-2.5 text-sm font-medium text-foreground whitespace-nowrap";
-const td = "h-[52px] px-2.5 py-2 text-sm whitespace-nowrap text-muted-foreground bg-[var(--row-bg)]";
+const th = "h-10 px-4 text-sm font-medium text-foreground whitespace-nowrap";
+const td = "h-[52px] px-4 py-2 text-sm whitespace-nowrap text-muted-foreground bg-[var(--row-bg)]";
 const row =
   "group cursor-pointer [--row-bg:var(--background)] hover:not-data-[state=selected]:[--row-bg:color-mix(in_srgb,var(--muted)_50%,var(--background))] data-[state=selected]:[--row-bg:var(--brand-100)] data-[highlight=true]:not-data-[state=selected]:[--row-bg:color-mix(in_srgb,var(--muted)_50%,var(--background))] data-[focus=true]:[--row-bg:var(--brand-100)] data-[focus=true]:[&>td:first-child]:shadow-[inset_3px_0_0_var(--primary)]";
 const pinnedHead = "sticky z-[1] bg-background";
@@ -268,7 +268,7 @@ export function Ev2Table({
         onScrollCapture={(e) => measure(e.target as HTMLElement)}
         className="group/table relative isolate overflow-hidden rounded-md border border-border bg-background [&_table]:bg-background"
       >
-        <Table className="w-full min-w-[1488px] table-fixed">
+        <Table className="w-full min-w-[1712px] table-fixed">
           <TableHeader>
             <TableRow className="bg-background">
               <TableHead className={`${th} ${pinnedHead} left-0 w-9 min-w-9 max-w-9 !pr-0`}>
@@ -280,16 +280,16 @@ export function Ev2Table({
               </TableHead>
               {/* PRD columns plus Start date, all visible; px widths that stretch with the screen, and scroll sideways when narrow. */}
               <TableHead className={`${th} ${pinnedHead} ${pinEdge} left-9 !pl-[44px] w-[284px]`}>Name</TableHead>
-              <TableHead className={`${th} w-[58px]`}>Tasks</TableHead>
-              <TableHead className={`${th} w-[112px]`}>{head("Owner", "owners")}</TableHead>
-              <TableHead className={`${th} w-[116px]`}>{head("Field", "fields")}</TableHead>
-              <TableHead className={`${th} w-[182px]`}>{head("Status", "statuses")}</TableHead>
-              <TableHead className={`${th} w-[116px]`}>PO Number</TableHead>
-              <TableHead className={`${th} w-[116px]`}>{head("Category", "categories")}</TableHead>
-              <TableHead className={`${th} w-[100px]`}>Published</TableHead>
-              <TableHead className={`${th} w-[100px]`}>Start Date</TableHead>
-              <TableHead className={`${th} w-[108px]`}>Due Date</TableHead>
-              <TableHead className={`${th} w-[104px]`}>Completed</TableHead>
+              <TableHead className={`${th} w-[64px]`}>Tasks</TableHead>
+              <TableHead className={`${th} w-[124px]`}>{head("Owner", "owners")}</TableHead>
+              <TableHead className={`${th} w-[128px]`}>{head("Field", "fields")}</TableHead>
+              <TableHead className={`${th} w-[192px]`}>{head("Status", "statuses")}</TableHead>
+              <TableHead className={`${th} w-[132px]`}>PO Number</TableHead>
+              <TableHead className={`${th} w-[148px]`}>{head("Category", "categories")}</TableHead>
+              <TableHead className={`${th} w-[136px]`}>Published</TableHead>
+              <TableHead className={`${th} w-[136px]`}>Start Date</TableHead>
+              <TableHead className={`${th} w-[140px]`}>Due Date</TableHead>
+              <TableHead className={`${th} w-[136px]`}>Completed</TableHead>
               <TableHead className={`${th} ${pinnedHead} ${pinEdgeEnd} right-0 w-14 min-w-14`}><span className="sr-only">Actions</span></TableHead>
             </TableRow>
           </TableHeader>
@@ -384,7 +384,7 @@ export function Ev2Table({
                   const review = t.status === "photosUploaded";
                   const sub = `${td} !h-auto !p-0 bg-[color-mix(in_srgb,var(--muted)_40%,var(--background))] ${hasPhotos ? "group-hover:!bg-[color-mix(in_srgb,var(--muted)_80%,var(--background))]" : ""}`;
                   // Each cell's content sits in an accordion panel (grid 0fr → 1fr), so the row grows and shrinks smoothly.
-                  const cell = (node?: React.ReactNode, cls = "") => <div className="t-acc-panel"><div className="t-acc-panel-inner"><div className={`flex h-11 items-center px-2.5 ${cls}`}>{node}</div></div></div>;
+                  const cell = (node?: React.ReactNode, cls = "") => <div className="t-acc-panel"><div className="t-acc-panel-inner"><div className={`flex h-11 items-center px-4 ${cls}`}>{node}</div></div></div>;
                   return (
                     <TableRow
                       key={t.id} data-task-id={t.id} data-open={isOpen} data-phase={phase}
@@ -394,11 +394,12 @@ export function Ev2Table({
                       className={`t-row t-acc group [--row-bg:var(--background)] ${hasPhotos ? "cursor-pointer" : ""} ${isOpen ? "" : "border-b-0"}`}
                     >
                       <TableCell className={`${sub} ${pinnedCell} left-0 w-9 min-w-9 max-w-9`}>{cell()}</TableCell>
-                      <TableCell colSpan={4} className={`${sub} ${pinnedCell} ${pinEdge} left-9 !text-foreground`}>
+                      {/* Only the Name column is pinned (and its divider sits where the mission's does); Tasks, Owner, Field stay empty. */}
+                      <TableCell className={`${sub} ${pinnedCell} ${pinEdge} left-9 !text-foreground`}>
                         {cell(
-                          <span title={t.name} className="relative flex max-w-full items-center gap-2 pl-[34px]">
+                          <span title={t.name} className="relative flex max-w-full items-center gap-2 pl-[28px]">
                             {/* Violet dot (same size and slot as the mission's): this task's photos wait for review; fades out once decided. */}
-                            <span aria-hidden data-show={review} className="t-task-dot absolute top-1/2 left-5 size-2 rounded-full bg-[var(--primary)]" />
+                            <span aria-hidden data-show={review} className="t-task-dot absolute top-1/2 left-[14px] size-2 rounded-full bg-[var(--primary)]" />
                             {review && <span className="sr-only">Photos to review: </span>}
                             <Icons.Camera className="size-3.5 flex-none text-muted-foreground" />
                             <span className="truncate">{t.name}</span>
@@ -406,14 +407,17 @@ export function Ev2Table({
                           </span>,
                         )}
                       </TableCell>
+                      <TableCell className={sub}>{cell()}</TableCell>
+                      <TableCell className={sub}>{cell()}</TableCell>
+                      <TableCell className={sub}>{cell()}</TableCell>
                       <TableCell className={sub}>{cell(<EvStatusTag status={t.status} />)}</TableCell>
                       {/* PO, Category, Published, Start: mission-level only. */}
                       <TableCell className={sub}>{cell()}</TableCell>
                       <TableCell className={sub}>{cell()}</TableCell>
                       <TableCell className={sub}>{cell()}</TableCell>
                       <TableCell className={sub}>{cell()}</TableCell>
-                      <TableCell className={sub}>{cell(<span className="tabular-nums">{t.due || "—"}</span>)}</TableCell>
-                      <TableCell className={sub}>{cell(t.completed ? <span className="tabular-nums">{t.completed}</span> : <span className="text-muted-foreground">—</span>)}</TableCell>
+                      <TableCell className={sub}>{cell(<SystemDate value={t.due || null} label="Task due date" />)}</TableCell>
+                      <TableCell className={sub}>{cell(<SystemDate value={t.completed} label="Task completed date" />)}</TableCell>
                       <TableCell className={`${sub} ${pinnedCell} ${pinEdgeEnd} right-0 w-14 min-w-14`}>
                         {cell(hasPhotos ? (
                           // Only the photo view opens a panel. Icon button, to fit the narrow actions column.
