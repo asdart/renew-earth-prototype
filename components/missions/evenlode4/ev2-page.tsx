@@ -119,12 +119,12 @@ export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", 
       return { ...m, tasks, status, completedDate: done ? EV_TODAY : null };
     }));
     const t = all.find((m) => m.id === missionId)?.tasks.find((x) => x.id === taskId);
-    if (carousel) {
-      const next = all.find((m) => m.id === missionId)?.tasks.find((x) => x.id !== taskId && x.status === "photosUploaded");
-      setReview(next ? { missionId, taskId: next.id } : null);
-    }
+    // Back to the table and map after a decision (panel or carousel), with the mission highlighted in the table.
+    setReview(null);
+    openMission(null);
+    if (all.find((m) => m.id === missionId)) focusMission(missionId);
     if (decision === "approved") toast.success(`Approved ${t?.name ?? "photos"}`, { description: `${plural(t?.photos ?? 0, "photo")} approved` });
-    else { toast.success(`Rejected ${t?.name ?? "photos"}`, { description: reason ? `Sent back to the contractor: “${reason}”` : "Sent back to the contractor to retake." }); openMission(null); }
+    else toast.success(`Rejected ${t?.name ?? "photos"}`, { description: reason ? `Sent back to the contractor: “${reason}”` : "Sent back to the contractor to retake." });
   };
   const bulkDelete = (ids: string[]) => {
     setAll((list) => list.filter((m) => !ids.includes(m.id)));
