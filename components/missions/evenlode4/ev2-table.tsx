@@ -281,7 +281,7 @@ export function Ev2Table({
                 />
               </TableHead>
               {/* PRD columns plus Start date, all visible; px widths that stretch with the screen, and scroll sideways when narrow. */}
-              <TableHead className={`${th} ${pinnedHead} ${pinEdge} left-9 !pl-7 w-[284px]`}>Name</TableHead>
+              <TableHead className={`${th} ${pinnedHead} ${pinEdge} left-9 !pl-[44px] w-[284px]`}>Name</TableHead>
               <TableHead className={`${th} w-[58px]`}>Tasks</TableHead>
               <TableHead className={`${th} w-[112px]`}>{head("Owner", "owners")}</TableHead>
               <TableHead className={`${th} w-[116px]`}>{head("Field", "fields")}</TableHead>
@@ -332,21 +332,17 @@ export function Ev2Table({
                       >
                         <span className="t-acc flex size-4 items-center justify-center" data-open={isOpen}><span className="t-acc-chevron"><Icons.ChevronDown className="size-4" /></span></span>
                       </button>
+                      {/* Photos to review: a violet dot in a fixed slot before the name, so every name lines up. It fades out once reviewed. */}
+                      <span className="flex w-3 flex-none items-center justify-center" title={needsReview(m) ? "Photos to review" : undefined}>
+                        <span aria-hidden data-show={needsReview(m)} className="t-dot-fade size-2 rounded-full bg-[var(--primary)]" />
+                        {needsReview(m) && <span className="sr-only">Photos to review: </span>}
+                      </span>
                       <button
                         type="button" onClick={() => toggleExpanded(m.id)} title={m.name} aria-expanded={isOpen}
                         className="block min-w-0 cursor-pointer truncate text-left font-medium focus-visible:rounded focus-visible:outline-3 focus-visible:outline-ring/50"
                       >
                         {m.name}
                       </button>
-                      {needsReview(m) && (
-                        // The "photos uploaded" notification: action needed on this mission, one click to review.
-                        <button
-                          type="button" onClick={() => actions.onReview(m.id)} title="Photos uploaded: review them"
-                          className="ml-1 inline-flex h-5 flex-none cursor-pointer items-center gap-1 rounded-full bg-[var(--brand-100)] px-1.5 text-[11px] leading-4 font-medium text-[var(--brand-700)] hover:bg-[color-mix(in_srgb,var(--brand-100)_70%,var(--brand-500)_30%)] focus-visible:outline-3 focus-visible:outline-ring/50"
-                        >
-                          <span className="size-1.5 rounded-full bg-[var(--primary)]" aria-hidden />Review
-                        </button>
-                      )}
                     </div>
                   </TableCell>
                   <TableCell className={`${td} tabular-nums`}>
@@ -388,15 +384,24 @@ export function Ev2Table({
                   // "View photos" only once photos are uploaded (not while they wait to upload); one style throughout.
                   const hasPhotos = t.kind === "photos" && t.photos > 0 && (t.status === "photosUploaded" || t.status === "completed");
                   const review = t.status === "photosUploaded";
-                  const sub = `${td} !h-auto !p-0 bg-[color-mix(in_srgb,var(--muted)_40%,var(--background))]`;
+                  const sub = `${td} !h-auto !p-0 bg-[color-mix(in_srgb,var(--muted)_40%,var(--background))] ${hasPhotos ? "group-hover:!bg-[color-mix(in_srgb,var(--muted)_80%,var(--background))]" : ""}`;
                   // Each cell's content sits in an accordion panel (grid 0fr → 1fr), so the row grows and shrinks smoothly.
                   const cell = (node?: React.ReactNode, cls = "") => <div className="t-acc-panel"><div className="t-acc-panel-inner"><div className={`flex h-11 items-center px-2.5 ${cls}`}>{node}</div></div></div>;
                   return (
-                    <TableRow key={t.id} data-task-id={t.id} data-open={isOpen} data-phase={phase} className={`t-row t-acc group [--row-bg:var(--background)] ${isOpen ? "" : "border-b-0"}`}>
+                    <TableRow
+                      key={t.id} data-task-id={t.id} data-open={isOpen} data-phase={phase}
+                      // The whole row opens the task's photos (review or view) once there are photos to look at.
+                      onClick={hasPhotos ? (e: React.MouseEvent) => { if (!(e.target as HTMLElement).closest(INTERACTIVE)) actions.onOpenTask(m.id, t.id); } : undefined}
+                      title={hasPhotos ? (review ? "Review photos" : "View photos") : undefined}
+                      className={`t-row t-acc group [--row-bg:var(--background)] ${hasPhotos ? "cursor-pointer" : ""} ${isOpen ? "" : "border-b-0"}`}
+                    >
                       <TableCell className={`${sub} ${pinnedCell} left-0 w-9 min-w-9 max-w-9`}>{cell()}</TableCell>
                       <TableCell colSpan={4} className={`${sub} ${pinnedCell} ${pinEdge} left-9 !text-foreground`}>
                         {cell(
-                          <span title={t.name} className="flex max-w-full items-center gap-2 pl-7">
+                          <span title={t.name} className="relative flex max-w-full items-center gap-2 pl-[34px]">
+                            {/* Violet dot (same size and slot as the mission's): this task's photos wait for review; fades out once decided. */}
+                            <span aria-hidden data-show={review} className="t-task-dot absolute top-1/2 left-5 size-2 rounded-full bg-[var(--primary)]" />
+                            {review && <span className="sr-only">Photos to review: </span>}
                             <Icons.Camera className="size-3.5 flex-none text-muted-foreground" />
                             <span className="truncate">{t.name}</span>
                             {t.photos > 0 && <span className="flex-none text-muted-foreground">· {t.photos} {t.photos === 1 ? "photo" : "photos"}</span>}

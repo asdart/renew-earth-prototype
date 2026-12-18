@@ -19,7 +19,7 @@ import { SITE_BOUNDS, SITE_EDGES_URL, SITE_GEOJSON_URL } from "../site-geo";
 import { daysLabel, daysOverdue, EV_STATUS_ORDER, fieldByParcel, isOverdue, nextTask, type EvMission, type EvStatus } from "./data";
 import { OwnerAvatar } from "./owner-avatar";
 import { FIELD_POINTS } from "./field-points";
-import { evGroupUrl, evPinUrl, GROUP_SIDE, PIN_H, PIN_HEAD, PIN_TIP, PIN_W, registerEvMarkers } from "./ev-pins";
+import { evGroupUrl, evPinUrl, GROUP_SIDE, PIN_H, PIN_HEAD, PIN_TIP, PIN_W, registerEvMarkers, setPinTone, type PinTone } from "./ev-pins";
 import { MORPH_MS, MorphLayer, type Ghost } from "./ev-morph";
 import { idsInView, PillLayer } from "./ev-pill-layer";
 import { EV_STATUS, EvStatusTag, OverdueIcon, StatusDot } from "./status";
@@ -393,7 +393,9 @@ function StatusLegend({ control }: { control: StatusLegendControl }) {
 
 /* ── The map ── */
 
-export function EvMap({ missions, showCompleted, openMissionId, hoverMissionId, onOpenMission, coverRight = 0, fitRequest = 0, children, emptyState = false, overdueOnly = false, onToggleOverdue = () => undefined, statusLegend, markerStyle = "pins", onHoverMission, onReviewMission, onAreaChange }: {
+export function EvMap({ missions, showCompleted, openMissionId, hoverMissionId, onOpenMission, coverRight = 0, fitRequest = 0, children, emptyState = false, overdueOnly = false, onToggleOverdue = () => undefined, statusLegend, markerStyle = "pins", onHoverMission, onReviewMission, onAreaChange, pinTone = "vivid" }: {
+  /** Pin colours: vivid (v4) or pastel like the table's status tags (v5). */
+  pinTone?: PinTone;
   /** "pills": Airbnb-style markers (pills that shrink to dots when crowded, a card on click, no count markers). */
   markerStyle?: "pins" | "pills";
   /** Pills: hovering a marker highlights its table row. */
@@ -420,6 +422,8 @@ export function EvMap({ missions, showCompleted, openMissionId, hoverMissionId, 
   children?: React.ReactNode;
   emptyState?: boolean;
 }) {
+  // Set before the map registers its images and before ghosts read pin URLs.
+  setPinTone(pinTone);
   const frameRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);

@@ -37,11 +37,11 @@ function TaskDecisionBar({ t, onDecide }: { t: EvTask; onDecide: (decision: "app
   }
   if (t.status !== "photosUploaded") return null;
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3">
-      <span className="text-sm text-muted-foreground"><span className="font-medium text-foreground tabular-nums">{t.photos}</span> {t.photos === 1 ? "photo" : "photos"} to review</span>
+    <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-4">
+      <span className="text-sm text-muted-foreground"><span className="font-medium text-[#020617] tabular-nums">{t.photos}</span> {t.photos === 1 ? "photo" : "photos"} to review</span>
       <div className="flex items-center gap-2">
         <Popover open={open} onOpenChange={(o: boolean) => { setOpen(o); if (!o) setReason(""); }} modal={false}>
-          <PopoverTrigger asChild><Button variant="outline" size="sm"><Icons.X />Reject</Button></PopoverTrigger>
+          <PopoverTrigger asChild><Button variant="outline" className="!h-9 !rounded-full !px-4 font-semibold">Reject all</Button></PopoverTrigger>
           <PopoverContent align="end" side="top" className="w-80 p-3">
             <form onSubmit={(e) => { e.preventDefault(); onDecide("rejected", reason.trim()); setOpen(false); }} className="flex flex-col gap-2">
               <label htmlFor={`reject-${t.id}`} className="text-sm font-medium text-foreground">What should the contractor fix?</label>
@@ -57,7 +57,7 @@ function TaskDecisionBar({ t, onDecide }: { t: EvTask; onDecide: (decision: "app
             </form>
           </PopoverContent>
         </Popover>
-        <Button size="sm" onClick={() => onDecide("approved", "")}><Icons.Check />Approve {t.photos === 1 ? "photo" : `all ${t.photos}`}</Button>
+        <Button className="!h-9 !rounded-full !px-4 font-semibold" onClick={() => onDecide("approved", "")}>Approve all</Button>
       </div>
     </div>
   );
@@ -181,7 +181,7 @@ function TaskView({ m, t, photos, onPhotosChange, onBack, onOpenTask, titleRef, 
           <TaskPhotos photos={photos} onChange={onPhotosChange} minimal readOnly={!!onDecide} />
         </div>
         {onDecide && <TaskDecisionBar t={t} onDecide={(d, reason) => onDecide(m.id, t.id, d, reason)} />}
-        {pager}
+        {!onDecide && pager}
       </>
     );
   }

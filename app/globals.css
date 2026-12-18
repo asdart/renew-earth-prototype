@@ -293,3 +293,37 @@ html { overflow-x: visible; }
 
 /* Evenlode v4 map hover card: Figma 38:29069 / 38:29007 (193px wide, 14px radius, light border). */
 .ev-card-v4 .maplibregl-popup-content { padding: 12px; border-radius: 14px; border-color: #e2e8f0; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05), 0 8px 20px rgba(15, 23, 42, 0.1); }
+
+/* Photos-to-review dot before a mission's name (Evenlode v4/v5): shrinks away when reviewed, the name slides left. */
+.t-dot-x { display: grid; grid-template-columns: 0fr; align-items: center; flex: none; transition: grid-template-columns var(--acc-collapse) var(--acc-ease); }
+.t-dot-x[data-open="true"] { grid-template-columns: 1fr; transition-duration: var(--acc-expand); }
+.t-dot-x-inner { overflow: hidden; min-width: 0; opacity: 0; transform: scale(0.4); filter: blur(2px);
+  transition: opacity var(--acc-collapse) var(--acc-ease), transform var(--acc-collapse) var(--acc-ease), filter var(--acc-collapse) var(--acc-ease); }
+.t-dot-x[data-open="true"] .t-dot-x-inner { opacity: 1; transform: none; filter: blur(0); transition-duration: var(--acc-expand); }
+@media (prefers-reduced-motion: reduce) { .t-dot-x, .t-dot-x-inner { transition: none !important; } }
+.t-task-dot { opacity: 0; transform: translateY(-50%) scale(0.4); filter: blur(2px);
+  transition: opacity var(--acc-collapse) var(--acc-ease), transform var(--acc-collapse) var(--acc-ease), filter var(--acc-collapse) var(--acc-ease); }
+.t-task-dot[data-show="true"] { opacity: 1; transform: translateY(-50%) scale(1); filter: blur(0); transition-duration: var(--acc-expand); }
+@media (prefers-reduced-motion: reduce) { .t-task-dot { transition: none !important; } }
+.t-dot-fade { opacity: 0; transform: scale(0.4); filter: blur(2px);
+  transition: opacity var(--acc-collapse) var(--acc-ease), transform var(--acc-collapse) var(--acc-ease), filter var(--acc-collapse) var(--acc-ease); }
+.t-dot-fade[data-show="true"] { opacity: 1; transform: none; filter: blur(0); transition-duration: var(--acc-expand); }
+@media (prefers-reduced-motion: reduce) { .t-dot-fade { transition: none !important; } }
+
+/* Photo review tile hover (Evenlode v4/v5, Figma 40:29961), transitions.dev timing: 350ms in/out, ease (0.22, 1, 0.36, 1), 2px blur. */
+:root { --photo-in: 350ms; --photo-out: 350ms; --photo-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+.t-photo-img { transform: scale(1); transition: transform 600ms var(--photo-ease); }
+.t-photo-shade { opacity: 0; transition: opacity var(--photo-out) var(--photo-ease); }
+.t-photo-chip { opacity: 0; transform: translateY(4px); filter: blur(2px);
+  transition: opacity var(--photo-out) var(--photo-ease), transform var(--photo-out) var(--photo-ease), filter var(--photo-out) var(--photo-ease); }
+.t-photo-chip-2 { transform: translateY(-4px); }
+.t-photo-ring { box-shadow: inset 0 0 0 0 #e4e2ff; transition: box-shadow var(--photo-out) var(--photo-ease); }
+.t-photo:hover .t-photo-img, .t-photo:focus-visible .t-photo-img { transform: scale(1.04); }
+.t-photo:hover .t-photo-shade, .t-photo:focus-visible .t-photo-shade { opacity: 1; transition-duration: var(--photo-in); }
+.t-photo:hover .t-photo-chip, .t-photo:focus-visible .t-photo-chip { opacity: 1; transform: none; filter: blur(0); transition-duration: var(--photo-in); }
+.t-photo:hover .t-photo-chip-2, .t-photo:focus-visible .t-photo-chip-2 { transition-delay: 40ms; }
+.t-photo:hover .t-photo-ring, .t-photo:focus-visible .t-photo-ring { box-shadow: inset 0 0 0 3px #e4e2ff; transition-duration: var(--photo-in); }
+@media (prefers-reduced-motion: reduce) {
+  .t-photo-img, .t-photo-shade, .t-photo-chip, .t-photo-ring { transition: none !important; }
+  .t-photo:hover .t-photo-img { transform: none; }
+}

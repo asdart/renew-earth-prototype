@@ -143,6 +143,22 @@ const SPECS: MissionSpec[] = [
   { name: "Hedge laying – south boundary", field: "oh-non-cereal-crops-pl-1", category: "Hedgerow planting", poNumber: "PO-EV-2037", owner: "Denys", status: "photosUploaded",
     publishDate: "12/11/26", startDate: "18/11/26", dueDate: "14/12/26", completedDate: null, description: DESC["Hedgerow planting"],
     tasks: [["Before photos", "photos", "photosUploaded", "20/11/26", null, 4, 0], ["After photos", "photos", "photosUploaded", "14/12/26", null, 5, 0]] },
+  // Five more missions waiting on photo review (17 Dec), across different fields, owners and task states.
+  { name: "Deer fencing – woodland edge", field: "oh-other-woodland-broad-pl-1", category: "Fencing", poNumber: "PO-EV-2050", owner: "Dan", status: "photosUploaded",
+    publishDate: "16/11/26", startDate: "23/11/26", dueDate: "13/12/26", completedDate: null, description: DESC.Fencing,
+    tasks: [["Before photos", "photos", "completed", "25/11/26", "24/11/26", 4, 4], ["After photos", "photos", "photosUploaded", "13/12/26", null, 6, 0]] },
+  { name: "Pollen and nectar mix", field: "oh-arable-field-margins-pl-1", category: "Seeding", poNumber: "PO-EV-2051", owner: "Super Admin", status: "photosUploaded",
+    publishDate: "18/11/26", startDate: "24/11/26", dueDate: "15/12/26", completedDate: null, description: DESC.Seeding,
+    tasks: [["Before photos", "photos", "completed", "26/11/26", "26/11/26", 3, 3], ["After photos", "photos", "photosUploaded", "15/12/26", null, 4, 0]] },
+  { name: "Hedgerow planting – lane side", field: "oh-modified-grassland-pl-3", category: "Hedgerow planting", poNumber: "PO-EV-2052", owner: "Denys", status: "photosUploaded",
+    publishDate: "20/11/26", startDate: "30/11/26", dueDate: "18/12/26", completedDate: null, description: DESC["Hedgerow planting"],
+    tasks: [["Before photos", "photos", "photosUploaded", "02/12/26", null, 5, 0], ["After photos", "photos", "notStarted", "18/12/26", null]] },
+  { name: "Scrub clearance – pond bank", field: "oh-other-neutral-grassl-pl-2", category: "Scrub clearance", poNumber: "PO-EV-2053", owner: "Dan", status: "photosUploaded",
+    publishDate: "25/11/26", startDate: "01/12/26", dueDate: "16/12/26", completedDate: null, description: DESC["Scrub clearance"],
+    tasks: [["After photos", "photos", "photosUploaded", "16/12/26", null, 3, 0]] },
+  { name: "Orchard trees – north corner", field: "oh-cereal-crops-pl-4", category: "Tree planting", poNumber: "PO-EV-2054", owner: "Super Admin", status: "photosUploaded",
+    publishDate: "27/11/26", startDate: "03/12/26", dueDate: "17/12/26", completedDate: null, description: DESC["Tree planting"],
+    tasks: [["Before photos", "photos", "photosUploaded", "05/12/26", null, 2, 0], ["After photos", "photos", "photosUploaded", "17/12/26", null, 6, 0]] },
 ];
 
 export const EV_MISSIONS: EvMission[] = SPECS.map((m, i) => {

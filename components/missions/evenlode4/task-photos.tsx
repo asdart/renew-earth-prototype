@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import {
-  Button, Icons, Popover, PopoverContent, PopoverTrigger, Progress, Textarea,
+  Button, Dialog, DialogContent, DialogDescription, DialogTitle, Icons, Popover, PopoverContent, PopoverTrigger, Progress, Textarea,
 } from "@/components/ui/renew-earth";
 import { Undo2 } from "../lucide-extra";
 import type { Task } from "../tasks";
@@ -83,6 +83,33 @@ export function RejectButton({ slot, onReject }: { slot: string; onReject: (reas
   );
 }
 
+/** Sample contractor photo (from the Figma frame) until the real uploads are wired in. */
+const SAMPLE_PHOTO = "/photos/field-sample.jpg";
+
+/**
+ * Review tile (Figma 40:29961 hover): on hover or keyboard focus a violet ring fades in, the photo eases in a
+ * little, a dark gradient rises and the photo number and expand button slide in, staggered (transitions.dev timing).
+ */
+function ReviewTile({ p, onOpen }: { p: PhotoReview; onOpen: () => void }) {
+  return (
+    <li>
+      <button type="button" onClick={onOpen} aria-label={`Open ${p.direction} larger`} className="t-photo group/photo relative block aspect-[203/152] w-full cursor-zoom-in overflow-hidden rounded-2xl focus-visible:outline-none">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={SAMPLE_PHOTO} alt="" className="t-photo-img absolute inset-0 size-full object-cover" />
+        <span aria-hidden className="t-photo-shade absolute inset-0 bg-gradient-to-b from-transparent from-[47%] to-black" />
+        <span aria-hidden className="t-photo-chip absolute bottom-[5px] left-[5px] rounded-full bg-black/55 px-2 py-0.5 text-[11px] leading-[16.5px] font-medium text-white backdrop-blur-[3.5px]">
+          {p.direction}
+        </span>
+        <span aria-hidden className="t-photo-chip t-photo-chip-2 absolute top-[5px] right-[5px] inline-flex rounded-full bg-black/55 p-2 backdrop-blur-[3.5px]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/photos/maximize.svg" alt="" width={16} height={16} className="size-4" />
+        </span>
+        <span aria-hidden className="t-photo-ring pointer-events-none absolute inset-0 rounded-2xl" />
+      </button>
+    </li>
+  );
+}
+
 function PhotoTile({ p, onChange, readOnly }: { p: PhotoReview; onChange: (next: Partial<PhotoReview>) => void; readOnly?: boolean }) {
   // Task-level review: the photos are looked at here, and approved or rejected together below them.
   if (readOnly) return <li><PhotoImage p={p} /></li>;
@@ -124,6 +151,7 @@ export function TaskPhotos({ photos, onChange, minimal = false, readOnly = false
   const { total, approved, pending, rejected } = photoCounts(photos);
   const update = (i: number, next: Partial<PhotoReview>) => onChange(photos.map((p, j) => (j === i ? { ...p, ...next } : p)));
   const groups = [...new Set(photos.map((p) => p.group))];
+  const [zoom, setZoom] = useState<number | null>(null);
 
   return (
     <section aria-labelledby={minimal ? undefined : "task-photos-title"} aria-label={minimal ? "Photos" : undefined} className="px-5 py-4">
@@ -157,12 +185,31 @@ export function TaskPhotos({ photos, onChange, minimal = false, readOnly = false
               {/* One group in the minimal panel repeats the panel's title (the task name), so it's left out. */}
               {!(minimal && groups.length === 1) && <h4 className="m-0 mb-2 text-xs font-medium text-muted-foreground">{g}</h4>}
               <ul className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-4 p-0">
-                {photos.map((p, i) => p.group === g && <PhotoTile key={p.slot} p={p} readOnly={readOnly} onChange={(next) => update(i, next)} />)}
+                {photos.map((p, i) => p.group === g && (readOnly
+                  ? <ReviewTile key={p.slot} p={p} onOpen={() => setZoom(i)} />
+                  : <PhotoTile key={p.slot} p={p} onChange={(next) => update(i, next)} />))}
               </ul>
             </div>
           ))}
         </>
       )}
+      {/* Larger view of one photo (the tile's expand button). */}
+      <Dialog open={zoom !== null} onOpenChange={(o: boolean) => { if (!o) setZoom(null); }}>
+        <DialogContent className="!w-[min(880px,calc(100vw-4rem))] !max-w-none gap-3 !rounded-2xl !p-3">
+          <DialogTitle className="sr-only">{zoom !== null ? photos[zoom]?.direction : "Photo"}</DialogTitle>
+          <DialogDescription className="sr-only">Larger view of the photo</DialogDescription>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={SAMPLE_PHOTO} alt={zoom !== null ? photos[zoom]?.direction ?? "" : ""} className="max-h-[75vh] w-full rounded-xl object-cover" />
+          <div className="flex items-center justify-between px-1 pb-1 text-sm">
+            <span className="font-medium text-foreground">{zoom !== null ? photos[zoom]?.direction : ""}</span>
+            <span className="flex items-center gap-1">
+              <Button variant="ghost" size="sm" disabled={zoom === null || zoom === 0} onClick={() => setZoom((z) => (z === null ? z : z - 1))}><Icons.ChevronLeft />Previous</Button>
+              <span className="text-xs text-muted-foreground tabular-nums">{zoom !== null ? zoom + 1 : 0} of {photos.length}</span>
+              <Button variant="ghost" size="sm" disabled={zoom === null || zoom >= photos.length - 1} onClick={() => setZoom((z) => (z === null ? z : z + 1))}>Next<Icons.ChevronRight /></Button>
+            </span>
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

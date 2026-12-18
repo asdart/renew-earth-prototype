@@ -11,6 +11,7 @@ import { Ev2Table, type RowActions } from "./ev2-table";
 import { EvDrawer, type EvPatch, type TaskDecision } from "./ev-drawer";
 import type { FilterPlacement } from "../compare-bar";
 import { EvMap } from "./ev-map";
+import { PhotoReview } from "./photo-review";
 import { EV_STATUS } from "./status";
 import type { EvStatus } from "./data";
 
@@ -24,8 +25,12 @@ import type { EvStatus } from "./data";
  */
 
 
-export function Evenlode2Page({ placement, mapMode = "pins" }: {
+export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", reviewMode = "panel" }: {
+  /** v6: photos open in a full-screen coverflow carousel instead of the side panel. */
+  reviewMode?: "panel" | "carousel";
   placement: FilterPlacement;
+  /** v5: pastel pins that match the table's status tags. */
+  pinTone?: "vivid" | "pastel";
   /** "pills": Airbnb-style map — pills and dots, a card on click, the table follows the map's view. */
   mapMode?: "pins" | "pills";
 }) {
@@ -45,6 +50,9 @@ export function Evenlode2Page({ placement, mapMode = "pins" }: {
   const [areaIds, setAreaIds] = useState<Set<string> | null>(null);
   const [fitRequest, setFitRequest] = useState(0);
   const [creating, setCreating] = useState(false);
+  // v6: the carousel review (mission + task), instead of the photos side panel.
+  const [review, setReview] = useState<{ missionId: string; taskId: string } | null>(null);
+  const carousel = reviewMode === "carousel";
   // "Edit draft": the create form, filled in with the draft.
   const [editingId, setEditingIdRaw] = useState<string | null>(null);
   const [flagMissing, setFlagMissing] = useState(false);
@@ -109,6 +117,10 @@ export function Evenlode2Page({ placement, mapMode = "pins" }: {
       return { ...m, tasks, status, completedDate: done ? EV_TODAY : null };
     }));
     const t = all.find((m) => m.id === missionId)?.tasks.find((x) => x.id === taskId);
+    if (carousel) {
+      const next = all.find((m) => m.id === missionId)?.tasks.find((x) => x.id !== taskId && x.status === "photosUploaded");
+      setReview(next ? { missionId, taskId: next.id } : null);
+    }
     if (decision === "approved") toast.success(`Approved ${t?.name ?? "photos"}`, { description: `${plural(t?.photos ?? 0, "photo")} approved` });
     else { toast.success(`Rejected ${t?.name ?? "photos"}`, { description: reason ? `Sent back to the contractor: “${reason}”` : "Sent back to the contractor to retake." }); openMission(null); }
   };
@@ -120,10 +132,11 @@ export function Evenlode2Page({ placement, mapMode = "pins" }: {
 
   const actions: RowActions = {
     onOpen: openMission,
-    onOpenTask: (id, task) => { openMission(id); setTaskId(task); },
+    onOpenTask: (id, task) => { if (carousel) setReview({ missionId: id, taskId: task }); else { openMission(id); setTaskId(task); } },
     onReview: (id) => {
       const m = all.find((x) => x.id === id);
       const task = m?.tasks.find((t) => t.kind === "photos" && t.status === "photosUploaded") ?? m?.tasks.find((t) => t.kind === "photos" && t.photos > 0);
+      if (carousel) { if (task) setReview({ missionId: id, taskId: task.id }); return; }
       openMission(id);
       if (task) setTaskId(task.id);
     },
@@ -152,7 +165,7 @@ export function Evenlode2Page({ placement, mapMode = "pins" }: {
             <EvMap
               missions={visible} showCompleted openMissionId={openId ?? (focusRequest && all.find((m) => m.id === focusRequest.id)?.field ? focusRequest.id : null)} hoverMissionId={hoverId}
               onOpenMission={focusMission} coverRight={openId ? 440 : 0} fitRequest={fitRequest}
-              markerStyle={mapMode} onHoverMission={setHoverId} onReviewMission={actions.onReview} onAreaChange={setAreaIds}
+              markerStyle={mapMode} pinTone={pinTone} onHoverMission={setHoverId} onReviewMission={actions.onReview} onAreaChange={setAreaIds}
               statusLegend={{
                 selected: filters.statuses, counts: statusCounts,
                 onToggle: (s) => setFilters((f) => ({ ...f, statuses: f.statuses.includes(s) ? f.statuses.filter((x) => x !== s) : [...f.statuses, s] })),
@@ -179,6 +192,12 @@ export function Evenlode2Page({ placement, mapMode = "pins" }: {
           </div>
         </main>
       </div>
+      {carousel && (
+        <PhotoReview
+          mission={review ? all.find((m) => m.id === review.missionId) ?? null : null} taskId={review?.taskId ?? null}
+          onTaskChange={(id) => setReview((r) => (r ? { ...r, taskId: id } : r))} onClose={() => setReview(null)} onDecide={decideTask}
+        />
+      )}
       <EvDrawer
         photosOnly mission={open} taskId={taskId} onOpenTask={setTaskId} onBack={() => setTaskId(null)}
         onClose={() => openMission(null)} onUpdate={update} onTaskDecision={decideTask}

@@ -33,6 +33,8 @@ interface PinStyle {
   ink: string;
   /** Ring: white, or dashed grey for drafts. */
   ring?: "dashed";
+  /** A thin edge around the badge (pastel badges would otherwise melt into the white ring). */
+  edge?: string;
   /** Draws the icon in a 24×24 box: `ink` for the shape, `cut` (the badge colour) for cut-outs. */
   icon: (ctx: CanvasRenderingContext2D, ink: string, cut: Fill) => void;
 }
@@ -78,11 +80,30 @@ const PINS: Partial<Record<EvStatus, PinStyle>> = {
   completed: { fill: ["#00CD89", "#009966"], ink: "#ffffff", icon: CHECK },
 };
 
+/*
+ * Pastel pins (Evenlode v5): the same colours as the table's status tags — light fill, dark icon —
+ * so the map and the table match. A thin edge keeps the light badge distinct from its white ring.
+ */
+const PASTEL_BLUE = { fill: ["#DBEAFE", "#DBEAFE"] as [string, string], ink: "#172554", edge: "rgba(23,37,84,0.28)" };
+const PINS_PASTEL: Partial<Record<EvStatus, PinStyle>> = {
+  draft: { fill: ["#E4E2FF", "#E4E2FF"], ink: "#433468", edge: "rgba(67,52,104,0.3)", icon: PENCIL },
+  notStarted: { fill: ["#F1F5F9", "#F1F5F9"], ink: "#334155", edge: "rgba(51,65,85,0.28)", icon: CLOCK },
+  inProgress: { ...PASTEL_BLUE, icon: PLAY },
+  waitingUpload: { ...PASTEL_BLUE, icon: CLOUD_UPLOAD },
+  photosUploaded: { ...PASTEL_BLUE, icon: IMAGE },
+  completed: { fill: ["#DCFCE7", "#DCFCE7"], ink: "#052E16", edge: "rgba(5,46,22,0.26)", icon: CHECK },
+};
+export type PinTone = "vivid" | "pastel";
+let tone: PinTone = "vivid";
+/** Which pin colours the next registered map and ghost images use (one map is on screen at a time). */
+export const setPinTone = (t: PinTone) => { tone = t; };
+const pins = () => (tone === "pastel" ? PINS_PASTEL : PINS);
+
 /** Gradient stops of a status's pin, for the legend dot. */
-export const pinGradient = (s: EvStatus): [string, string] | null => PINS[s]?.fill ?? null;
+export const pinGradient = (s: EvStatus): [string, string] | null => pins()[s]?.fill ?? null;
 
 function statusCanvas(status: EvStatus) {
-  const p = PINS[status]!;
+  const p = pins()[status]!;
   const { c, ctx } = canvas(PIN_W, PIN_H);
   // White ring + pointer as one shape, with the drop shadow (0 2px 4px, 25%).
   const outline = new Path2D();
@@ -107,6 +128,15 @@ function statusCanvas(status: EvStatus) {
   badge.arc(CX, CY, BADGE, 0, Math.PI * 2);
   ctx.fillStyle = g;
   ctx.fill(badge);
+  if (p.edge) {
+    ctx.save();
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = p.edge;
+    const edge = new Path2D();
+    edge.arc(CX, CY, BADGE - 0.6, 0, Math.PI * 2);
+    ctx.stroke(edge);
+    ctx.restore();
+  }
   if (p.ring === "dashed") {
     // Drafts aren't live yet: a dashed grey edge on a light badge.
     ctx.save();
@@ -168,7 +198,7 @@ const cached = (key: string, make: () => HTMLCanvasElement) => {
   if (!urlCache.has(key)) urlCache.set(key, make().toDataURL());
   return urlCache.get(key)!;
 };
-export const evPinUrl = (status: EvStatus) => cached(`pin-${status}`, () => statusCanvas(status));
+export const evPinUrl = (status: EvStatus) => cached(`pin-${tone}-${status}`, () => statusCanvas(status));
 export const evGroupUrl = (count: number) => cached(`group-${Math.min(count, MAX_GROUP)}`, () => groupCanvas(Math.min(count, MAX_GROUP)));
 
 const MAX_GROUP = 20;
