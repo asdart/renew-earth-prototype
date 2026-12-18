@@ -106,6 +106,8 @@ export const Icons = U.Icons as Record<
   Icon
 >;
 /** Sonner-style toast function from the bundle (rendered by <Toaster />). */
-export const toast = U.toast as ((message: string, options?: { description?: string }) => void) & {
-  success: (message: string, options?: { description?: string }) => void;
+type ToastOptions = { description?: string; action?: { label: string; onClick: () => void } };
+export const toast = U.toast as ((message: string, options?: ToastOptions) => void) & {
+  success: (message: string, options?: ToastOptions) => void;
+  warning: (message: string, options?: ToastOptions) => void;
 };

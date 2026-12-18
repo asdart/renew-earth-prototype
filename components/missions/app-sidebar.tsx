@@ -26,7 +26,7 @@ export function AppSidebar({ active, onNavigate, collapsed, onCollapsedChange, c
   onCollapsedChange: (collapsed: boolean) => void;
 }) {
   return (
-    <aside className={`sticky top-0 h-screen flex-none transition-[width] duration-200 motion-reduce:transition-none max-md:hidden ${collapsed ? "w-[60px]" : "w-64"}`}>
+    <aside className={`sticky top-11 h-[calc(100vh-2.75rem)] flex-none transition-[width] duration-200 motion-reduce:transition-none max-md:hidden ${collapsed ? "w-[60px]" : "w-64"}`}>
       <SidebarProvider open={!collapsed} onOpenChange={(o: boolean) => onCollapsedChange(!o)} className="h-full !min-h-0">
         <Sidebar collapsible="none" className="h-full !w-full border-r border-sidebar-border bg-sidebar pt-2">
           <SidebarHeader className="h-12 justify-center p-2">

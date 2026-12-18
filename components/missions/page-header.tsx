@@ -15,7 +15,7 @@ export function PageHeader({ title = SITE_NAME, back = true, onAddMission }: {
   onAddMission?: () => void;
 } = {}) {
   return (
-    <header className="sticky top-0 z-10 flex h-16 items-center gap-2 border-b border-border bg-background px-4">
+    <header className="sticky top-11 z-10 flex h-16 items-center gap-2 border-b border-border bg-background px-4">
       <Breadcrumb className="min-w-0 flex-1">
         <BreadcrumbList>
           <BreadcrumbItem>

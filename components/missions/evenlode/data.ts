@@ -140,6 +140,9 @@ const SPECS: MissionSpec[] = [
   { name: "Overseeding", field: "oh-other-neutral-grassl-pl-1", category: "Seeding", poNumber: "PO-EV-2035", owner: "Dan", status: "waitingUpload",
     publishDate: "05/11/26", startDate: "10/11/26", dueDate: "20/12/26", completedDate: null, description: DESC.Seeding,
     tasks: [["After photos", "photos", "waitingUpload", "20/12/26", null, 6, 0]] },
+  { name: "Hedge laying – south boundary", field: "oh-non-cereal-crops-pl-1", category: "Hedgerow planting", poNumber: "PO-EV-2037", owner: "Denys", status: "photosUploaded",
+    publishDate: "12/11/26", startDate: "18/11/26", dueDate: "14/12/26", completedDate: null, description: DESC["Hedgerow planting"],
+    tasks: [["Before photos", "photos", "photosUploaded", "20/11/26", null, 4, 0], ["After photos", "photos", "photosUploaded", "14/12/26", null, 5, 0]] },
 ];
 
 export const EV_MISSIONS: EvMission[] = SPECS.map((m, i) => {

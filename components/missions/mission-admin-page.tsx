@@ -6,6 +6,7 @@ import { CompareBar, useVersion, type FilterPlacement } from "./compare-bar";
 import { CurrentVersionPage } from "./current/current-version-page";
 import { EvenlodePage } from "./evenlode/evenlode-page";
 import { Evenlode2Page } from "./evenlode/ev2-page";
+import { Evenlode2Page as Evenlode4Page } from "./evenlode4/ev2-page";
 import { missions, type Mission, type Season } from "./data";
 import { EMPTY_FILTERS, matchesFilters, type MissionFilters } from "./filters";
 import { MissionDrawer } from "./mission-drawer";
@@ -14,9 +15,6 @@ import { MissionsTable, type MissionPatch } from "./missions-table";
 import { MissionsToolbar } from "./missions-toolbar";
 import { PageHeader } from "./page-header";
 import { tasksOf } from "./tasks";
-
-/** The version switcher strip. Off while only Evenlode v2 is shown; turn on to compare versions again (and restore its 44px offsets). */
-const SHOW_COMPARE = false;
 
 export default function MissionAdminPage() {
   const [version, setVersion] = useVersion();
@@ -94,10 +92,10 @@ export default function MissionAdminPage() {
 
   return (
     <TooltipProvider>
-      {/* Compare bar hidden: only Evenlode v2 is shown for now. */}
-      {SHOW_COMPARE && <CompareBar version={version} onVersionChange={setVersion} placement={placement} onPlacementChange={setPlacement} />}
+      <CompareBar version={version} onVersionChange={setVersion} placement={placement} onPlacementChange={setPlacement} />
       {version === "current" && <CurrentVersionPage />}
       {/* Evenlode: its own page and data. The key gives the empty state a fresh page. */}
+      {version === "evenlode4" && <Evenlode4Page key={version} placement={placement} />}
       {version === "evenlode2" && <Evenlode2Page key={version} placement={placement} />}
       {version === "evenlode3" && <Evenlode2Page key={version} placement={placement} mapMode="pills" />}
       {(version === "evenlode" || version === "evenlode-empty") && <EvenlodePage key={version} empty={version === "evenlode-empty"} />}

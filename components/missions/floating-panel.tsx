@@ -8,10 +8,10 @@
 
 /** SheetContent classes for a floating panel; pass the width as a Tailwind class (e.g. "!w-[440px]"). */
 export const floatingPanel = (width: string) =>
-  `!top-3 !right-3 !h-[calc(100vh-24px)] ${width} !max-w-[calc(100vw-24px)] gap-0 overflow-hidden rounded-2xl border border-border bg-background p-0 shadow-[0_24px_48px_rgba(15,23,42,0.18),0_4px_12px_rgba(15,23,42,0.08)] [&>button:last-child]:hidden`;
+  `!top-[calc(2.75rem+12px)] !right-3 !h-[calc(100vh-2.75rem-24px)] ${width} !max-w-[calc(100vw-24px)] gap-0 overflow-hidden rounded-2xl border border-border bg-background p-0 shadow-[0_24px_48px_rgba(15,23,42,0.18),0_4px_12px_rgba(15,23,42,0.08)] [&>button:last-child]:hidden`;
 
 /** The page overlay behind a floating panel. Render it next to the Sheet while the panel is open. */
 export function PanelOverlay({ open, onClose }: { open: boolean; onClose: () => void }) {
   if (!open) return null;
-  return <div aria-hidden onClick={onClose} className="ev-overlay fixed inset-0 z-40 bg-[rgba(15,23,42,0.24)]" />;
+  return <div aria-hidden onClick={onClose} className="ev-overlay fixed inset-x-0 top-11 bottom-0 z-40 bg-[rgba(15,23,42,0.24)]" />;
 }

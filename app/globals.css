@@ -258,3 +258,38 @@ html { overflow-x: visible; }
 
 /* Checkboxes are controls, so they keep the stronger DS border even though inputs now use the light one. */
 [data-slot="checkbox"]:not([data-state="checked"]):not([data-state="indeterminate"]) { border-color: oklch(0.711 0.035 256.788); }
+
+/* transitions.dev "Card resize" + accordion fade: table rows leaving / entering when filters change (Evenlode v4). */
+:root {
+  --resize-dur: 300ms;
+  --resize-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.t-row { transition: opacity var(--acc-collapse) var(--acc-ease), filter var(--acc-collapse) var(--acc-ease); }
+.t-row[data-phase="enter"], .t-row[data-phase="leave"] { opacity: 0; filter: blur(2px); }
+.t-row[data-phase="in"] { transition-duration: var(--acc-expand); }
+@keyframes t-row-fade-in { from { opacity: 0; filter: blur(2px); } }
+.t-row-fade-in { animation: t-row-fade-in var(--acc-expand) var(--acc-ease); }
+@media (prefers-reduced-motion: reduce) {
+  .t-row, .t-row-fade-in { transition: none !important; animation: none !important; }
+}
+
+/* Evenlode v4: no dark "hold ⌘ to zoom" overlay on the map. Plain scroll still scrolls the page; the tip under the map says how to zoom. */
+.ev-no-gesture-hint .maplibregl-cooperative-gesture-screen { display: none !important; }
+
+/* Search clear ✕ (Evenlode v4): fades and scales in with text, like transitions.dev's icon swap, and stays while there's text. */
+.t-clear-x { opacity: 0; transform: translateY(-50%) scale(0.6); filter: blur(2px); pointer-events: none;
+  transition: opacity var(--acc-collapse) var(--acc-ease), transform var(--acc-collapse) var(--acc-ease), filter var(--acc-collapse) var(--acc-ease); }
+.t-clear-x[data-show="true"] { opacity: 1; transform: translateY(-50%) scale(1); filter: blur(0); pointer-events: auto; }
+
+/* Horizontal reveal (accordion's grid 0fr → 1fr on columns): the Reset link slides in and its neighbours move aside. */
+.t-reveal-x { display: grid; grid-template-columns: 0fr; margin-left: -0.5rem; transition: grid-template-columns var(--acc-collapse) var(--acc-ease), margin var(--acc-collapse) var(--acc-ease); }
+.t-reveal-x[data-open="true"] { grid-template-columns: 1fr; margin-left: 0; transition-duration: var(--acc-expand); }
+.t-reveal-x-inner { overflow: hidden; min-width: 0; opacity: 0; filter: blur(2px); transform: translateX(8px);
+  transition: opacity var(--acc-collapse) var(--acc-ease), filter var(--acc-collapse) var(--acc-ease), transform var(--acc-collapse) var(--acc-ease); }
+.t-reveal-x[data-open="true"] .t-reveal-x-inner { opacity: 1; filter: blur(0); transform: none; transition-duration: var(--acc-expand); }
+@media (prefers-reduced-motion: reduce) {
+  .t-clear-x, .t-reveal-x, .t-reveal-x-inner { transition: none !important; }
+}
+
+/* Evenlode v4 map hover card: Figma 38:29069 / 38:29007 (193px wide, 14px radius, light border). */
+.ev-card-v4 .maplibregl-popup-content { padding: 12px; border-radius: 14px; border-color: #e2e8f0; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05), 0 8px 20px rgba(15, 23, 42, 0.1); }

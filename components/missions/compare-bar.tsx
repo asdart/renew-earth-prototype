@@ -3,9 +3,10 @@ import { useCallback, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/renew-earth";
 
 /** The versions to compare, newest first. Each has a ?version= value so a link opens straight on it. */
-export type Version = "evenlode3" | "evenlode2" | "evenlode" | "evenlode-empty" | "tasks" | "new" | "current";
+export type Version = "evenlode4" | "evenlode3" | "evenlode2" | "evenlode" | "evenlode-empty" | "tasks" | "new" | "current";
 
 const VERSIONS: { value: Version; label: string; hint: string }[] = [
+  { value: "evenlode4", label: "Evenlode v4 (17 Dec feedback)", hint: "Dan's notes and the 17 Dec call: before-photos checkbox, filters all ticked, legend open, per-task photo review, mission dialog" },
   { value: "evenlode3", label: "Evenlode v3 (Airbnb-style map)", hint: "Pills that shrink to dots when crowded, a card on click, hover sync with the table, search as you move the map" },
   { value: "evenlode2", label: "Evenlode operations v2 (meeting changes)", hint: "Open filters, legend checkboxes, PRD table that fits 1440, visible row actions, create-mission form" },
   { value: "evenlode", label: "Evenlode operations (side panel)", hint: "Side-panel design for an Evenlode admin managing contractor work (mock data)" },
@@ -22,9 +23,9 @@ export const PLACEMENTS: { value: FilterPlacement; label: string }[] = [
   { value: "headers", label: "Column headers" },
 ];
 /** Only these show in the dropdown; the others stay in code but are hidden for now. */
-const SHOWN: Version[] = ["evenlode2"];
+const SHOWN: Version[] = ["evenlode4", "evenlode2", "evenlode3"];
 const OPTIONS = VERSIONS.filter((v) => SHOWN.includes(v.value));
-const DEFAULT: Version = "evenlode2";
+const DEFAULT: Version = "evenlode4";
 
 /** Keeps the chosen version in the URL (?version=…), so a comparison link can be shared. */
 export function useVersion(): [Version, (v: Version) => void] {
@@ -62,7 +63,7 @@ export function CompareBar({ version, onVersionChange, placement, onPlacementCha
       <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground lg:inline">
         {VERSIONS.find((v) => v.value === version)?.hint}
       </span>
-      {(version === "evenlode2" || version === "evenlode3") && (
+      {(version === "evenlode4" || version === "evenlode2" || version === "evenlode3") && (
         <div className="ml-auto flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
           <span>Filter placement</span>
           <div role="radiogroup" aria-label="Filter placement" className="inline-flex rounded-full border border-dashed border-border-strong bg-background p-0.5">

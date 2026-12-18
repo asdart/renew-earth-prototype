@@ -297,7 +297,7 @@ export function MissionDrawer({ mission, taskId, onOpenTask, onBack, onClose, on
         onOpenAutoFocus={(e: Event) => { e.preventDefault(); titleRef.current?.focus({ preventScroll: true }); }}
         // In a task, Esc goes back to the mission first; from the mission it closes the panel.
         onEscapeKeyDown={(e: KeyboardEvent) => { if (task) { e.preventDefault(); onBack(); } }}
-        className="!top-0 !h-screen !w-[440px] !max-w-full gap-0 border-l border-sidebar-border bg-background p-0 shadow-lg [&>button:last-child]:hidden"
+        className="!top-11 !h-[calc(100vh-2.75rem)] !w-[440px] !max-w-full gap-0 border-l border-sidebar-border bg-background p-0 shadow-lg [&>button:last-child]:hidden"
       >
         <div ref={containRef} className="flex min-h-0 flex-1 flex-col">
         {mission && task && (

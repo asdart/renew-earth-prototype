@@ -215,7 +215,7 @@ export function EvDrawer({ mission, taskId, onOpenTask, onBack, onClose, onUpdat
         className={photosOnly
           // Floating: inset from the window edges with rounded corners, so it doesn't touch them.
           ? floatingPanel("!w-[460px]")
-          : "!top-0 !h-screen !w-[440px] !max-w-full gap-0 border-l border-sidebar-border bg-background p-0 shadow-lg [&>button:last-child]:hidden"}
+          : "!top-11 !h-[calc(100vh-2.75rem)] !w-[440px] !max-w-full gap-0 border-l border-sidebar-border bg-background p-0 shadow-lg [&>button:last-child]:hidden"}
       >
         <div ref={containRef} className="flex min-h-0 flex-1 flex-col">
           {mission && task && (
