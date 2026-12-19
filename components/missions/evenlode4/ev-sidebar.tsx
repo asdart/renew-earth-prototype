@@ -25,11 +25,13 @@ const MODULES = [
 
 const item = "h-8 text-sm data-[active=true]:rounded-md data-[active=true]:bg-secondary data-[active=true]:font-normal data-[active=true]:text-accent-foreground";
 
-export function EvSidebar({ collapsed, onCollapsedChange, module = "Operations evidencing", site = "Evenlode" }: {
+export function EvSidebar({ collapsed, onCollapsedChange, module = "Operations evidencing", site = "Evenlode", drawer = false }: {
   collapsed: boolean; onCollapsedChange: (c: boolean) => void; module?: string; site?: string;
+  /** Phones: shown inside a slide-in drawer (full height, never collapsed). */
+  drawer?: boolean;
 }) {
   return (
-    <aside className={`sticky top-11 h-[calc(100vh-2.75rem)] flex-none transition-[width] duration-200 motion-reduce:transition-none max-md:hidden ${collapsed ? "w-[60px]" : "w-64"}`}>
+    <aside className={drawer ? "h-full w-full" : `sticky top-11 h-[calc(100vh-2.75rem)] flex-none transition-[width] duration-200 motion-reduce:transition-none max-md:hidden ${collapsed ? "w-[60px]" : "w-64"}`}>
       <SidebarProvider open={!collapsed} onOpenChange={(o: boolean) => onCollapsedChange(!o)} className="h-full !min-h-0">
         <Sidebar collapsible="none" className="h-full !w-full border-r border-sidebar-border bg-sidebar pt-2">
           <SidebarHeader className="h-12 justify-center p-2">

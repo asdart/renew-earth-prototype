@@ -3,9 +3,10 @@ import { useCallback, useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/renew-earth";
 
 /** The versions to compare, newest first. Each has a ?version= value so a link opens straight on it. */
-export type Version = "evenlode6" | "evenlode5" | "evenlode4" | "evenlode3" | "evenlode2" | "evenlode" | "evenlode-empty" | "tasks" | "new" | "current";
+export type Version = "evenlode7" | "evenlode6" | "evenlode5" | "evenlode4" | "evenlode3" | "evenlode2" | "evenlode" | "evenlode-empty" | "tasks" | "new" | "current";
 
 const VERSIONS: { value: Version; label: string; hint: string }[] = [
+  { value: "evenlode7", label: "Evenlode v7 (mobile layers test)", hint: "v4 with layered phone navigation: missions → mission → photos sheet (one photo per row)" },
   { value: "evenlode6", label: "Evenlode v6 (carousel review)", hint: "v4 with photos reviewed in a full-screen coverflow carousel: details per photo, task switcher, approve / reject" },
   { value: "evenlode5", label: "Evenlode v5 (pastel pins)", hint: "v4 with pastel map pins in the same colours as the table's status tags" },
   { value: "evenlode4", label: "Evenlode v4 (17 Dec feedback)", hint: "Dan's notes and the 17 Dec call: before-photos checkbox, filters all ticked, legend open, per-task photo review, mission dialog" },
@@ -25,7 +26,7 @@ export const PLACEMENTS: { value: FilterPlacement; label: string }[] = [
   { value: "headers", label: "Column headers" },
 ];
 /** Only these show in the dropdown; the others stay in code but are hidden for now. */
-const SHOWN: Version[] = ["evenlode6", "evenlode5", "evenlode4"];
+const SHOWN: Version[] = ["evenlode7", "evenlode6", "evenlode5", "evenlode4"];
 const OPTIONS = VERSIONS.filter((v) => SHOWN.includes(v.value));
 const DEFAULT: Version = "evenlode4";
 
@@ -51,11 +52,11 @@ export function CompareBar({ version, onVersionChange, placement, onPlacementCha
     <div
       role="region"
       aria-label="Version comparison"
-      className="sticky top-0 z-40 flex h-11 items-center gap-3 border-b border-border bg-background-muted px-4 text-sm"
+      className="sticky top-0 z-40 flex h-11 min-w-0 items-center gap-3 border-b border-border bg-background-muted px-4 text-sm max-md:gap-2 max-md:px-3"
     >
       <span className="font-medium text-foreground">Compare</span>
       <Select value={version} onValueChange={(v: string) => onVersionChange(v as Version)}>
-        <SelectTrigger size="sm" className="w-[300px] bg-background" aria-label="Version to show">
+        <SelectTrigger size="sm" className="w-[300px] min-w-0 bg-background max-md:flex-1" aria-label="Version to show">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -65,8 +66,8 @@ export function CompareBar({ version, onVersionChange, placement, onPlacementCha
       <span className="hidden min-w-0 flex-1 truncate text-xs text-muted-foreground lg:inline">
         {VERSIONS.find((v) => v.value === version)?.hint}
       </span>
-      {(version === "evenlode6" || version === "evenlode5" || version === "evenlode4" || version === "evenlode2" || version === "evenlode3") && (
-        <div className="ml-auto flex shrink-0 items-center gap-2 text-xs text-muted-foreground">
+      {(version === "evenlode7" || version === "evenlode6" || version === "evenlode5" || version === "evenlode4" || version === "evenlode2" || version === "evenlode3") && (
+        <div className="ml-auto flex shrink-0 items-center gap-2 text-xs text-muted-foreground max-md:!hidden">
           <span>Filter placement</span>
           <div role="radiogroup" aria-label="Filter placement" className="inline-flex rounded-full border border-dashed border-border-strong bg-background p-0.5">
             {PLACEMENTS.map((p) => (

@@ -24,8 +24,9 @@ const th = "h-10 px-4 text-sm font-medium text-foreground whitespace-nowrap";
 const td = "h-[52px] px-4 py-2 text-sm whitespace-nowrap text-muted-foreground bg-[var(--row-bg)]";
 const row =
   "group cursor-pointer [--row-bg:var(--background)] hover:not-data-[state=selected]:[--row-bg:color-mix(in_srgb,var(--muted)_50%,var(--background))] data-[state=selected]:[--row-bg:var(--brand-100)] data-[highlight=true]:not-data-[state=selected]:[--row-bg:color-mix(in_srgb,var(--muted)_50%,var(--background))] data-[focus=true]:[--row-bg:var(--brand-100)] data-[focus=true]:[&>td:first-child]:shadow-[inset_3px_0_0_var(--primary)]";
-const pinnedHead = "sticky z-[1] bg-background";
-const pinnedCell = "sticky z-[1]";
+// Pinned on desktop; on phones nothing is pinned, so the whole row can scroll sideways.
+const pinnedHead = "sticky z-[1] bg-background max-md:!static";
+const pinnedCell = "sticky z-[1] max-md:!static";
 const pinEdge = "transition-shadow motion-reduce:transition-none group-data-[scrolled=true]/table:shadow-[inset_-1px_0_0_var(--border)]";
 const pinEdgeEnd = "transition-shadow motion-reduce:transition-none group-data-[at-end=false]/table:shadow-[inset_1px_0_0_var(--border)]";
 const INTERACTIVE = "button, a, input, [role=checkbox], [role=menuitem]";
@@ -45,10 +46,16 @@ export interface RowActions {
 
 const hasPhotosToReview = (m: EvMission) => m.tasks.some((t) => t.kind === "photos" && t.photos > 0);
 /** Uploaded photos waiting for a decision: the "photos uploaded" notification on the row. */
+/** "Action needed" marker from the existing platform UI: an orange circle with "!". */
+function ActionNeeded({ show, className = "" }: { show: boolean; className?: string }) {
+  return (
+    <span aria-hidden data-show={show} className={`t-dot-fade inline-flex size-4 items-center justify-center rounded-full bg-[#f97316] text-[11px] leading-none font-bold text-white ${className}`}>!</span>
+  );
+}
 const needsReview = (m: EvMission) => m.tasks.some((t) => t.kind === "photos" && t.status === "photosUploaded");
 const canCancel = (m: EvMission) => m.status !== "draft" && m.status !== "completed" && m.status !== "cancelled";
 
-function RowActionsCell({ m, actions }: { m: EvMission; actions: RowActions }) {
+export function RowActionsCell({ m, actions }: { m: EvMission; actions: RowActions }) {
   // Every action lives in the ⋯ menu, the main one first. A small dot on the button flags rows that need
   // the admin (a draft to publish, photos to review), so those actions aren't hidden away unnoticed.
   const hasItems = m.status === "draft" || hasPhotosToReview(m) || canCancel(m);
@@ -66,8 +73,9 @@ function RowActionsCell({ m, actions }: { m: EvMission; actions: RowActions }) {
       <DropdownMenuContent align="end">
         {m.status === "draft" && <DropdownMenuItem onSelect={() => actions.onPublish(m.id)}><Icons.Upload />Publish</DropdownMenuItem>}
         {m.status === "draft" && <DropdownMenuItem onSelect={() => actions.onEdit(m.id)}><Icons.SquarePen />Edit draft</DropdownMenuItem>}
+        {canCancel(m) && <DropdownMenuItem onSelect={() => actions.onEdit(m.id)}><Icons.SquarePen />Edit mission</DropdownMenuItem>}
         {hasPhotosToReview(m) && <DropdownMenuItem onSelect={() => actions.onReview(m.id)}><Images />{m.status === "photosUploaded" ? "Review photos" : "View photos"}</DropdownMenuItem>}
-        {(m.status === "draft" || hasPhotosToReview(m)) && (m.status === "draft" || canCancel(m)) && <DropdownMenuSeparator />}
+        {(m.status === "draft" || canCancel(m)) && <DropdownMenuSeparator />}
         {canCancel(m) && <DropdownMenuItem variant="destructive" onSelect={() => actions.onCancel(m.id)}><Icons.X />Cancel mission</DropdownMenuItem>}
         {m.status === "draft" && <DropdownMenuItem variant="destructive" onSelect={() => actions.onDelete(m.id)}><Icons.Trash2 />Delete draft</DropdownMenuItem>}
       </DropdownMenuContent>
@@ -235,6 +243,14 @@ export function Ev2Table({
             {areaNote && <span className="font-normal text-muted-foreground">{areaNote}</span>}
           </h2>
         <div className="flex flex-wrap items-center justify-end gap-2">
+          {/* Reset is always there, left of the filters, and greyed out until there's something to reset: nothing ever moves. */}
+          <Button
+            variant="ghost" size="sm" onClick={onReset} disabled={!onReset}
+            title={onReset ? "Clear the filters and search" : "Nothing to reset"}
+            className="!h-8 !px-2.5 text-primary hover:text-primary disabled:!text-muted-foreground disabled:!opacity-60"
+          >
+            <Icons.X />Reset
+          </Button>
           {toolbarFilters}
           <div className="relative w-[260px]">
             <Icons.Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -252,14 +268,6 @@ export function Ev2Table({
             >
               <Icons.X className="size-4" />
             </button>
-          </div>
-          {/* Reset slides in from the right (accordion's 0fr → 1fr, sideways), pushing the filters and search left. */}
-          <div className="t-reveal-x" data-open={!!onReset} aria-hidden={!onReset} inert={!onReset}>
-            <div className="t-reveal-x-inner">
-              <Button variant="ghost" size="sm" onClick={onReset} className="!h-8 !px-2.5 text-primary hover:text-primary">
-                <Icons.X />Reset
-              </Button>
-            </div>
           </div>
         </div>
       </div>
@@ -279,7 +287,7 @@ export function Ev2Table({
                 />
               </TableHead>
               {/* PRD columns plus Start date, all visible; px widths that stretch with the screen, and scroll sideways when narrow. */}
-              <TableHead className={`${th} ${pinnedHead} ${pinEdge} left-9 !pl-[44px] w-[284px]`}>Name</TableHead>
+              <TableHead className={`${th} ${pinnedHead} ${pinEdge} left-9 !pl-[48px] w-[284px]`}>Name</TableHead>
               <TableHead className={`${th} w-[64px]`}>Tasks</TableHead>
               <TableHead className={`${th} w-[124px]`}>{head("Owner", "owners")}</TableHead>
               <TableHead className={`${th} w-[128px]`}>{head("Field", "fields")}</TableHead>
@@ -331,9 +339,9 @@ export function Ev2Table({
                         <span className="t-acc flex size-4 items-center justify-center" data-open={isOpen}><span className="t-acc-chevron"><Icons.ChevronDown className="size-4" /></span></span>
                       </button>
                       {/* Photos to review: a violet dot in a fixed slot before the name, so every name lines up. It fades out once reviewed. */}
-                      <span className="flex w-3 flex-none items-center justify-center" title={needsReview(m) ? "Photos to review" : undefined}>
-                        <span aria-hidden data-show={needsReview(m)} className="t-dot-fade size-2 rounded-full bg-[var(--primary)]" />
-                        {needsReview(m) && <span className="sr-only">Photos to review: </span>}
+                      <span className="flex w-4 flex-none items-center justify-center" title={needsReview(m) ? "Action needed: photos to review" : undefined}>
+                        <ActionNeeded show={needsReview(m)} />
+                        {needsReview(m) && <span className="sr-only">Action needed, photos to review: </span>}
                       </span>
                       <button
                         type="button" onClick={() => toggleExpanded(m.id)} title={m.name} aria-expanded={isOpen}
@@ -397,10 +405,10 @@ export function Ev2Table({
                       {/* Only the Name column is pinned (and its divider sits where the mission's does); Tasks, Owner, Field stay empty. */}
                       <TableCell className={`${sub} ${pinnedCell} ${pinEdge} left-9 !text-foreground`}>
                         {cell(
-                          <span title={t.name} className="relative flex max-w-full items-center gap-2 pl-[28px]">
+                          <span title={t.name} className="relative flex max-w-full items-center gap-2 pl-[32px]">
                             {/* Violet dot (same size and slot as the mission's): this task's photos wait for review; fades out once decided. */}
-                            <span aria-hidden data-show={review} className="t-task-dot absolute top-1/2 left-[14px] size-2 rounded-full bg-[var(--primary)]" />
-                            {review && <span className="sr-only">Photos to review: </span>}
+                            <span className="absolute top-1/2 left-[12px] flex -translate-y-1/2"><ActionNeeded show={review} /></span>
+                            {review && <span className="sr-only">Action needed, photos to review: </span>}
                             <Icons.Camera className="size-3.5 flex-none text-muted-foreground" />
                             <span className="truncate">{t.name}</span>
                             {t.photos > 0 && <span className="flex-none text-muted-foreground">· {t.photos} {t.photos === 1 ? "photo" : "photos"}</span>}

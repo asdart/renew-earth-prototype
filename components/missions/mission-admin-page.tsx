@@ -98,6 +98,7 @@ export default function MissionAdminPage() {
       {version === "evenlode4" && <Evenlode4Page key={version} placement={placement} />}
       {version === "evenlode5" && <Evenlode4Page key={version} placement={placement} pinTone="pastel" />}
       {version === "evenlode6" && <Evenlode4Page key={version} placement={placement} reviewMode="carousel" />}
+      {version === "evenlode7" && <Evenlode4Page key={version} placement={placement} mobileNav="layers" />}
       {version === "evenlode2" && <Evenlode2Page key={version} placement={placement} />}
       {version === "evenlode3" && <Evenlode2Page key={version} placement={placement} mapMode="pills" />}
       {(version === "evenlode" || version === "evenlode-empty") && <EvenlodePage key={version} empty={version === "evenlode-empty"} />}

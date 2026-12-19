@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { toast } from "@/components/ui/renew-earth";
 import { BulkActionBar } from "./bulk-action-bar";
 import { Button, Icons } from "@/components/ui/renew-earth";
@@ -14,6 +14,10 @@ import { EvDrawer, type EvPatch, type TaskDecision } from "./ev-drawer";
 import type { FilterPlacement } from "../compare-bar";
 import { EvMap } from "./ev-map";
 import { PhotoReview } from "./photo-review";
+import { MissionLayers, PhotoRowsSheet } from "./mobile-layers";
+import { activeFilterCount, FilterLink, FiltersSheet } from "./mobile-filters";
+import { Input } from "@/components/ui/renew-earth";
+import { MissionCards, MissionFab, MissionsSheet, MoreSheet, NavDrawer, PEEK, StatusSheet, useIsMobile, type SheetSnap } from "./mobile";
 import { EV_STATUS } from "./status";
 import type { EvStatus } from "./data";
 
@@ -27,7 +31,9 @@ import type { EvStatus } from "./data";
  */
 
 
-export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", reviewMode = "panel" }: {
+export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", reviewMode = "panel", mobileNav = "accordion" }: {
+  /** v7 (phones): missions → mission layer → photos sheet, instead of expanding cards. */
+  mobileNav?: "accordion" | "layers";
   /** v6: photos open in a full-screen coverflow carousel instead of the side panel. */
   reviewMode?: "panel" | "carousel";
   placement: FilterPlacement;
@@ -52,6 +58,10 @@ export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", 
   const [areaIds, setAreaIds] = useState<Set<string> | null>(null);
   const [fitRequest, setFitRequest] = useState(0);
   const [creating, setCreating] = useState(false);
+  // v7 phones: the open mission layer and the photo-rows sheet.
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const [rowsReview, setRowsReview] = useState<{ missionId: string; taskId: string } | null>(null);
+  const layersRef = useRef(false);
   // v6: the carousel review (mission + task), instead of the photos side panel.
   const [review, setReview] = useState<{ missionId: string; taskId: string } | null>(null);
   const carousel = reviewMode === "carousel";
@@ -121,6 +131,7 @@ export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", 
     const t = all.find((m) => m.id === missionId)?.tasks.find((x) => x.id === taskId);
     // Back to the table and map after a decision (panel or carousel), with the mission highlighted in the table.
     setReview(null);
+    setRowsReview(null);
     openMission(null);
     if (all.find((m) => m.id === missionId)) focusMission(missionId);
     if (decision === "approved") toast.success(`Approved ${t?.name ?? "photos"}`, { description: `${plural(t?.photos ?? 0, "photo")} approved` });
@@ -134,10 +145,11 @@ export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", 
 
   const actions: RowActions = {
     onOpen: openMission,
-    onOpenTask: (id, task) => { if (carousel) setReview({ missionId: id, taskId: task }); else { openMission(id); setTaskId(task); } },
+    onOpenTask: (id, task) => { if (layersRef.current) { setRowsReview({ missionId: id, taskId: task }); return; } if (carousel) setReview({ missionId: id, taskId: task }); else { openMission(id); setTaskId(task); } },
     onReview: (id) => {
       const m = all.find((x) => x.id === id);
       const task = m?.tasks.find((t) => t.kind === "photos" && t.status === "photosUploaded") ?? m?.tasks.find((t) => t.kind === "photos" && t.photos > 0);
+      if (layersRef.current) { if (task) setRowsReview({ missionId: id, taskId: task.id }); return; }
       if (carousel) { if (task) setReview({ missionId: id, taskId: task.id }); return; }
       openMission(id);
       if (task) setTaskId(task.id);
@@ -168,23 +180,111 @@ export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", 
     toast.success(`Downloaded ${plural(visible.length, "mission")}`, { description: "As a CSV, with the current filters and search." });
   };
 
+  // Phones: map-first layout with the missions in a bottom sheet.
+  const isMobile = useIsMobile();
+  const layers = isMobile && mobileNav === "layers";
+  layersRef.current = layers;
+  const [sheet, setSheet] = useState<SheetSnap>("peek");
+  const [cardOpen, setCardOpen] = useState<string | null>(null);
+  const [navOpen, setNavOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [statusH, setStatusH] = useState(0);
+  // How much of the map the open sheet covers, so the map keeps the fields visible above it.
+  const sheetH = sheet === "peek" ? PEEK : sheet === "half" ? Math.round((typeof window === "undefined" ? 700 : window.innerHeight - 108) * 0.52) : 10000;
+  const covered = statusOpen ? Math.max(statusH, PEEK) : sheetH;
+  const toggleStatus = (st: EvStatus) => setFilters((f) => ({ ...f, statuses: f.statuses.includes(st) ? f.statuses.filter((x) => x !== st) : [...f.statuses, st] }));
+  // Tapping a pin: raise the sheet and open that mission's card.
+  const mobileFocus = (id: string | null) => {
+    if (!id) return;
+    focusMission(id); setCardOpen(id); setSheet((s) => (s === "full" ? s : "half"));
+    if (mobileNav === "layers") setDetailId(id);
+  };
+
   const filterBar = <EvFilterBar all={all} value={filters} onChange={setFilters} query={query} />;
   const mapMatches = all.filter((m) => matchesV2(m, filters)).length;
 
   return (
     <>
+      {isMobile ? (
+        <div className="min-h-screen">
+          <PageHeader
+            title={EV_SITE_NAME} back={false} muted onAddMission={() => setCreating(true)}
+            onMenu={() => setNavOpen(true)} onMobileMore={() => setMoreOpen(true)}
+          />
+          {/* Below the Compare bar (44px) and the header (64px): the map fills the screen, the sheet slides over it. */}
+          <div className="fixed inset-x-0 top-[108px] bottom-0">
+            <EvMap
+              fill insetBottom={covered} onOpenStatus={() => setStatusOpen(true)} controlsOffset={sheet === "peek" && !statusOpen ? 72 : 0}
+              missions={visible} showCompleted openMissionId={focusRequest && all.find((m) => m.id === focusRequest.id)?.field ? focusRequest.id : null} hoverMissionId={null}
+              onOpenMission={mobileFocus} fitRequest={fitRequest} markerStyle="pins" pinTone={pinTone} onReviewMission={actions.onReview}
+              statusLegend={{
+                selected: filters.statuses, counts: statusCounts,
+                onToggle: (s) => setFilters((f) => ({ ...f, statuses: f.statuses.includes(s) ? f.statuses.filter((x) => x !== s) : [...f.statuses, s] })),
+                onSet: (statuses) => setFilters((f) => ({ ...f, statuses })),
+              }}
+            />
+            <MissionsSheet
+              snap={sheet} onSnapChange={setSheet}
+              // v7: on a mission's layer the header becomes "‹ Mission name" (back to the list) and ✕ (back to the map).
+              heading={layers && detailId ? (
+                <button type="button" onClick={() => setDetailId(null)} className="-ml-1.5 inline-flex h-11 max-w-full cursor-pointer items-center gap-1 rounded-full pr-2 text-base font-semibold text-foreground active:bg-background-muted focus-visible:outline-3 focus-visible:outline-ring/50" aria-label={`Back to missions from ${all.find((m) => m.id === detailId)?.name ?? "mission"}`}>
+                  <Icons.ChevronLeft className="size-6 flex-none" /><span className="truncate">{all.find((m) => m.id === detailId)?.name}</span>
+                </button>
+              ) : "Operations evidencing"}
+              action={layers && detailId
+                ? <button type="button" onClick={() => { setDetailId(null); setSheet("peek"); }} aria-label="Close mission" className="-mr-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-full active:bg-background-muted focus-visible:outline-3 focus-visible:outline-ring/50"><Icons.X className="size-6" /></button>
+                : <FilterLink count={activeFilterCount(filters)} onClick={() => setFiltersOpen(true)} />}
+              title={layers && detailId ? undefined : <>{visible.length} {visible.length === 1 ? "mission" : "missions"}</>}
+              toolbar={sheet === "peek" || (layers && detailId) ? undefined : (
+                <div className="flex flex-col gap-2">
+                  <div className="relative">
+                    <Icons.Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                    <Input type="search" value={query} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setQuery(e.target.value)} placeholder="Search name, field or PO" aria-label="Search missions" className="!h-11 !rounded-full !pl-10 !text-base" />
+                  </div>
+                </div>
+              )}
+            >
+              {layers ? (
+                <MissionLayers
+                  missions={visible} all={all} detailId={detailId} actions={actions} focusId={focusRequest?.id ?? null}
+                  onOpen={(id) => { setDetailId(id); focusMission(id); setSheet((s) => (s === "peek" ? "half" : s)); }} onBack={() => setDetailId(null)}
+                />
+              ) : (
+                <MissionCards missions={visible} actions={actions} focusId={focusRequest?.id ?? null} open={cardOpen} onToggle={(id) => setCardOpen((o) => (o === id ? null : id))} />
+              )}
+            </MissionsSheet>
+          </div>
+          {/* Above the sheet's header while it peeks (so it never covers the count); over the list when the sheet is up. */}
+          {!statusOpen && <MissionFab onClick={() => setCreating(true)} bottom={sheet === "peek" ? PEEK + 16 : 24} />}
+          <StatusSheet
+            open={statusOpen} onClose={() => setStatusOpen(false)} selected={filters.statuses}
+            onToggle={toggleStatus} onSet={(statuses) => setFilters((f) => ({ ...f, statuses }))} onHeight={setStatusH}
+          />
+          <NavDrawer open={navOpen} onOpenChange={setNavOpen} />
+          <FiltersSheet open={filtersOpen} onOpenChange={setFiltersOpen} all={all} value={filters} onChange={setFilters} query={query} shown={visible.length} />
+          {layers && (
+            <PhotoRowsSheet
+              mission={rowsReview ? all.find((m) => m.id === rowsReview.missionId) ?? null : null} taskId={rowsReview?.taskId ?? null}
+              onClose={() => setRowsReview(null)} onDecide={decideTask}
+            />
+          )}
+          <MoreSheet open={moreOpen} onOpenChange={setMoreOpen} onDownload={downloadAll} />
+        </div>
+      ) : (
       <div className="flex min-h-screen">
         <EvSidebar collapsed={collapsed} onCollapsedChange={setCollapsed} />
         {/* Platform layout (Dan's example, Remote sensing style): grey page, big title, map and table in one white card. */}
         <main className="flex min-w-0 flex-1 flex-col bg-background-muted">
           <PageHeader
             title={EV_SITE_NAME} back={false} muted onAddMission={() => setCreating(true)}
-            actionsBefore={<Button variant="outline" size="sm" onClick={downloadAll}><Icons.Download />All data</Button>}
+            actionsBefore={<Button variant="outline" size="sm" onClick={downloadAll} aria-label="Download all data"><Icons.Download /><span className="max-md:hidden">All data</span></Button>}
           />
           {/* Fills the screen up to ~2000px, then side whitespace. */}
-          <div className="mx-auto flex w-full max-w-[1960px] flex-col gap-5 p-8 pb-14">
-            <h1 className="m-0 text-[28px] leading-9 font-semibold tracking-[-0.5px] text-foreground">Operations evidencing</h1>
-            <div className="flex flex-col gap-8 rounded-2xl border border-border bg-background p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div className="mx-auto flex w-full max-w-[1960px] flex-col gap-5 p-8 pb-14 max-md:p-4">
+            <h1 className="m-0 text-[28px] max-md:text-[22px] leading-9 font-semibold tracking-[-0.5px] text-foreground">Operations evidencing</h1>
+            <div className="flex flex-col gap-8 rounded-2xl border border-border bg-background p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] max-md:gap-5 max-md:p-3">
             <EvMap
               missions={visible} showCompleted openMissionId={openId ?? (focusRequest && all.find((m) => m.id === focusRequest.id)?.field ? focusRequest.id : null)} hoverMissionId={hoverId}
               onOpenMission={focusMission} coverRight={openId ? 440 : 0} fitRequest={fitRequest}
@@ -216,6 +316,7 @@ export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", 
           </div>
         </main>
       </div>
+      )}
       {carousel && (
         <PhotoReview
           mission={review ? all.find((m) => m.id === review.missionId) ?? null : null} taskId={review?.taskId ?? null}
@@ -239,7 +340,8 @@ export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", 
           // Published from the edit form: make sure the current filters still show it.
           if (!matchesV2(m, filters)) setFilters((f) => ({ ...f, statuses: f.statuses.includes(m.status) ? f.statuses : [...f.statuses, m.status], fields: [], owners: [], categories: [] }));
           focusMission(m.id);
-          toast.success(m.status === "draft" ? `Saved “${m.name}”` : `Published “${m.name}”`);
+          const wasLive = editing && editing.status !== "draft";
+          toast.success(wasLive ? `Saved changes to “${m.name}”` : m.status === "draft" ? `Saved “${m.name}”` : `Published “${m.name}”`);
         }}
         onCreate={(m) => {
           setAll((l) => [m, ...l]);

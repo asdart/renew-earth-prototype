@@ -174,18 +174,24 @@ function tickedProps(options: Option[], excluded: string[], onExcludedChange: (v
   };
 }
 
-export function EvFilterBar({ all, value, onChange, query, className = "" }: {
+export function EvFilterBar({ all, value, onChange, query, className = "", onStatusClick }: {
   all: EvMission[]; value: V2Filters; onChange: (f: V2Filters) => void; query: string; className?: string;
+  /** Phones: the Status chip opens the status bottom sheet instead of a popover. */
+  onStatusClick?: () => void;
 }) {
   const o = useV2FilterOptions(all, value, query);
   const set = (g: Group) => (v: string[]) => onChange({ ...value, [g]: g === "statuses" ? (v as EvStatus[]) : v });
   return (
     <div role="group" aria-label="Filters" className={`flex flex-wrap items-center gap-2 ${className}`}>
-      <MultiFilter
+      {onStatusClick ? (
+        <Button variant="outline" size="sm" onClick={onStatusClick} aria-haspopup="dialog" aria-label={`Filter by Status, ${value.statuses.length} selected`} className="!h-8 flex-none !rounded-full">
+          Status<span className="rounded-full bg-background px-1.5 text-xs tabular-nums text-foreground">{value.statuses.length}</span><Icons.ChevronDown className="size-3.5 flex-none opacity-60" />
+        </Button>
+      ) : <MultiFilter
         label="Status" noun="statuses" options={o.statusOptions} selected={value.statuses} onChange={set("statuses")} showCountAlways
         changed={value.statuses.length !== V2_DEFAULT_STATUSES.length || !V2_DEFAULT_STATUSES.every((x) => value.statuses.includes(x))}
         onReset={() => set("statuses")(V2_DEFAULT_STATUSES)}
-      />
+      />}
       <MultiFilter label="Field" noun="fields" options={o.fieldOptions} searchable {...tickedProps(o.fieldOptions, value.fields, set("fields"))} />
       <MultiFilter label="Owner" noun="owners" options={o.ownerOptions} searchable {...tickedProps(o.ownerOptions, value.owners, set("owners"))} />
       <MultiFilter label="Category" noun="categories" options={o.categoryOptions} searchable {...tickedProps(o.categoryOptions, value.categories, set("categories"))} />

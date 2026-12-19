@@ -53,6 +53,10 @@ const SPREAD_ZOOM = 16;
 const SLOT_STEP = 30;
 const SLOTS = [0, 1, 2, 3, 4, 5, 6];
 
+/** Room kept clear around the site when fitting: the legend's side on desktop; on a narrow (phone) map just the controls. */
+const fitPadding = (width: number, empty: boolean) =>
+  width < 560 ? { top: 48, bottom: 24, left: 24, right: 60 } : empty ? { ...FIT_PADDING, left: 340 } : FIT_PADDING;
+
 /** Missions → markers: one per mission, or one per field when the field has several (until zoomed in). */
 function toMarkers(missions: EvMission[], spread: boolean): Marker[] {
   const byField = new Map<string, EvMission[]>();
@@ -325,7 +329,7 @@ export interface StatusLegendControl {
   onSet: (statuses: EvStatus[]) => void;
 }
 /** Figma "Status" legend (Renew Earth – Design, node 38:27978): outline status icons from the file, in public/legend. */
-const LEGEND_ICON: Partial<Record<EvStatus, string>> = {
+export const LEGEND_ICON: Partial<Record<EvStatus, string>> = {
   draft: "/legend/pencil.svg",
   notStarted: "/legend/clock.svg",
   inProgress: "/legend/play.svg",
@@ -335,8 +339,8 @@ const LEGEND_ICON: Partial<Record<EvStatus, string>> = {
 };
 
 function StatusLegend({ control }: { control: StatusLegendControl }) {
-  // Open by default: it's used all the time.
-  const [open, setOpen] = useState(true);
+  // Open by default on desktop; on phones it starts closed so it doesn't cover the map.
+  const [open, setOpen] = useState(() => typeof window === "undefined" || window.matchMedia("(min-width: 768px)").matches);
   const onMap = EV_STATUS_ORDER.filter((s) => EV_STATUS[s].onMap);
   const allOn = onMap.every((s) => control.selected.includes(s));
   const noneOn = onMap.every((s) => !control.selected.includes(s));
@@ -393,7 +397,15 @@ function StatusLegend({ control }: { control: StatusLegendControl }) {
 
 /* ── The map ── */
 
-export function EvMap({ missions, showCompleted, openMissionId, hoverMissionId, onOpenMission, coverRight = 0, fitRequest = 0, children, emptyState = false, overdueOnly = false, onToggleOverdue = () => undefined, statusLegend, markerStyle = "pins", onHoverMission, onReviewMission, onAreaChange, pinTone = "vivid" }: {
+export function EvMap({ missions, showCompleted, openMissionId, hoverMissionId, onOpenMission, coverRight = 0, fitRequest = 0, children, emptyState = false, overdueOnly = false, onToggleOverdue = () => undefined, statusLegend, markerStyle = "pins", onHoverMission, onReviewMission, onAreaChange, pinTone = "vivid", fill = false, insetBottom = 0, onOpenStatus, controlsOffset = 0 }: {
+  /** Phone layout: the map fills its parent (full screen), with no rounded frame or zoom tip underneath. */
+  fill?: boolean;
+  /** Phone layout: how much of the map's bottom a sheet covers, so the controls and legend sit above it. */
+  insetBottom?: number;
+  /** Phones: instead of the floating legend, a "Status" pill that opens the status bottom sheet. */
+  onOpenStatus?: () => void;
+  /** Phones: extra room above the controls (for the floating + button). */
+  controlsOffset?: number;
   /** Pin colours: vivid (v4) or pastel like the table's status tags (v5). */
   pinTone?: PinTone;
   /** "pills": Airbnb-style markers (pills that shrink to dots when crowded, a card on click, no count markers). */
@@ -553,7 +565,7 @@ export function EvMap({ missions, showCompleted, openMissionId, hoverMissionId, 
     if (!container) return;
     const map = new MapLibreMap({
       // In the empty state the message sits on the left, so frame the site to its right.
-      container, style: SATELLITE_STYLE, bounds: SITE_BOUNDS, fitBoundsOptions: { padding: emptyState ? { ...FIT_PADDING, left: 340 } : FIT_PADDING },
+      container, style: SATELLITE_STYLE, bounds: SITE_BOUNDS, fitBoundsOptions: { padding: fill ? { top: 72, bottom: insetBottom + 16, left: 20, right: 68 } : fitPadding(container.clientWidth, emptyState) },
       attributionControl: false, canvasContextAttributes: { preserveDrawingBuffer: true },
       ...cooperativeGestureOptions,
     });
@@ -773,11 +785,19 @@ export function EvMap({ missions, showCompleted, openMissionId, hoverMissionId, 
     });
   };
 
-  const fitToSite = () => mapRef.current?.fitBounds(SITE_BOUNDS, { padding: emptyState ? { ...FIT_PADDING, left: 340 } : FIT_PADDING, duration: 600 });
-  const toggleFullScreen = () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void frameRef.current?.requestFullscreen();
-  };
+  // Phones: when a sheet covers more or less of the map, fit the site into what's left above it.
+  const lastInset = useRef(insetBottom);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!fill || !map || lastInset.current === insetBottom) return;
+    lastInset.current = insetBottom;
+    const h = map.getContainer().clientHeight;
+    if (insetBottom > h - 120) return; // the sheet covers (nearly) all of it: nothing to fit into
+    map.fitBounds(SITE_BOUNDS, { padding: { top: 72, bottom: insetBottom + 16, left: 20, right: 68 }, duration: 450 });
+  }, [insetBottom, fill]);
+  const fitToSite = () => mapRef.current?.fitBounds(SITE_BOUNDS, {
+    padding: fill ? { top: 72, bottom: insetBottom + 16, left: 20, right: 68 } : fitPadding(mapRef.current.getContainer().clientWidth, emptyState), duration: 600,
+  });
   const downloadMap = () => {
     mapRef.current?.getCanvas().toBlob((blob) => {
       if (!blob) return;
@@ -792,8 +812,11 @@ export function EvMap({ missions, showCompleted, openMissionId, hoverMissionId, 
   const groups = markers.filter((m) => m.kind === "group").length;
 
   return (
-    <section aria-label="Mission map" className="flex flex-col gap-2">
-      <div ref={frameRef} className="ev-no-gesture-hint relative isolate h-[420px] overflow-hidden rounded-xl bg-[#c4c4c4] [&:fullscreen]:h-full [&:fullscreen]:rounded-none">
+    <section aria-label="Mission map" className={fill ? "h-full" : "flex flex-col gap-2"}>
+      <div
+        ref={frameRef} style={{ "--ev-inset": `${insetBottom}px` } as React.CSSProperties}
+        className={`ev-no-gesture-hint relative isolate overflow-hidden bg-[#c4c4c4] [&:fullscreen]:h-full [&:fullscreen]:rounded-none ${fill ? "h-full" : "h-[420px] rounded-xl max-md:h-[320px]"}`}
+      >
         <div ref={containerRef} className="!absolute inset-0 h-full w-full" aria-label={`${baseMap === "satellite" ? "Satellite" : "Street"} map of Evenlode`} />
         {!pills && <MorphLayer map={mapObj} ghosts={ghosts} />}
         {pills && !emptyState && (
@@ -828,15 +851,24 @@ export function EvMap({ missions, showCompleted, openMissionId, hoverMissionId, 
             )}
           </div>
         )}
-        {!emptyState && statusLegend && <StatusLegend control={statusLegend} />}
+        {!emptyState && statusLegend && !onOpenStatus && <StatusLegend control={statusLegend} />}
+        {!emptyState && statusLegend && onOpenStatus && (
+          <button
+            type="button" onClick={onOpenStatus} aria-haspopup="dialog"
+            aria-label={`Status filter, ${statusLegend.selected.filter((x) => EV_STATUS[x].onMap).length} of ${EV_STATUS_ORDER.filter((x) => EV_STATUS[x].onMap).length} shown`}
+            className={`absolute top-4 left-4 z-[2] inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-background pr-4 pl-3.5 text-[15px] font-semibold text-foreground shadow-md active:scale-[0.98] ${focusRing}`}
+          >
+            <Icons.Filter className="size-4" />Status
+            <span className="rounded-full bg-secondary px-2 py-0.5 text-xs leading-4 text-secondary-foreground tabular-nums">{statusLegend.selected.filter((x) => EV_STATUS[x].onMap).length}</span>
+          </button>
+        )}
         {!emptyState && !statusLegend && <Legend missions={onMap} showCompleted={showCompleted} palette={evPalette(baseMap, grey)} overdueOnly={overdueOnly} onToggleOverdue={onToggleOverdue} />}
         {children}
-        <div className="absolute top-3 right-3 bottom-3.5 z-[2] flex flex-col justify-between">
+        <div className="absolute top-3 right-3 bottom-3.5 z-[2] flex flex-col justify-between max-md:top-4 max-md:right-4" style={insetBottom || controlsOffset ? { bottom: 14 + insetBottom + controlsOffset, transition: "bottom 380ms cubic-bezier(0.22, 1, 0.36, 1)" } : undefined}>
           <div className="flex flex-col gap-2">
-            <MapControl label="Full screen" icon={<AssetIcon name="icon-expand.svg" />} onClick={toggleFullScreen} />
             {!statusLegend && <MapControl label="Download map" icon={<Icons.Download />} onClick={downloadMap} />}
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-2 max-md:gap-3">
             {baseMap === "satellite"
               ? <MapControl label="Map view" icon={<Icons.Map />} onClick={() => applyLook("map", false)} />
               : <MapControl label="Satellite view" icon={<Satellite />} onClick={() => applyLook("satellite", false)} />}
@@ -849,7 +881,7 @@ export function EvMap({ missions, showCompleted, openMissionId, hoverMissionId, 
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs text-muted-foreground">
+      <div className={`flex flex-wrap items-center justify-end gap-x-4 gap-y-1 text-xs text-muted-foreground ${fill ? "hidden" : ""}`}>
         {!emptyState && (
           <p className="m-0 flex items-center gap-1" aria-live="polite">
             <span className="mr-3 inline-flex items-center gap-1"><Icons.Search className="size-3.5" aria-hidden />{zoomTip()}</span>

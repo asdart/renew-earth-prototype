@@ -174,7 +174,7 @@ export function MapControl({ label, icon, onClick, pressed, hint, className = ""
       <TooltipTrigger asChild>
         <Button
           variant="elevated" size="icon" aria-label={label} aria-pressed={pressed} onClick={onClick}
-          className={`!size-8 !p-0 ${pressed ? "!bg-secondary !text-secondary-foreground" : ""} ${className}`}
+          className={`!size-8 !p-0 max-md:!size-11 max-md:[&_svg]:!size-5 ${pressed ? "!bg-secondary !text-secondary-foreground" : ""} ${className}`}
         >
           {icon}
         </Button>
