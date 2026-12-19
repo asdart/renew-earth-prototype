@@ -26,9 +26,9 @@ export const PLACEMENTS: { value: FilterPlacement; label: string }[] = [
   { value: "headers", label: "Column headers" },
 ];
 /** Only these show in the dropdown; the others stay in code but are hidden for now. */
-const SHOWN: Version[] = ["evenlode7", "evenlode6", "evenlode5", "evenlode4"];
+const SHOWN: Version[] = ["evenlode7"];
 const OPTIONS = VERSIONS.filter((v) => SHOWN.includes(v.value));
-const DEFAULT: Version = "evenlode4";
+const DEFAULT: Version = "evenlode7";
 
 /** Keeps the chosen version in the URL (?version=…), so a comparison link can be shared. */
 export function useVersion(): [Version, (v: Version) => void] {

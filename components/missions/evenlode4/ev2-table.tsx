@@ -287,7 +287,7 @@ export function Ev2Table({
                 />
               </TableHead>
               {/* PRD columns plus Start date, all visible; px widths that stretch with the screen, and scroll sideways when narrow. */}
-              <TableHead className={`${th} ${pinnedHead} ${pinEdge} left-9 !pl-[48px] w-[284px]`}>Name</TableHead>
+              <TableHead className={`${th} ${pinnedHead} ${pinEdge} left-9 !pl-[28px] w-[284px]`}>Name</TableHead>
               <TableHead className={`${th} w-[64px]`}>Tasks</TableHead>
               <TableHead className={`${th} w-[124px]`}>{head("Owner", "owners")}</TableHead>
               <TableHead className={`${th} w-[128px]`}>{head("Field", "fields")}</TableHead>
@@ -338,17 +338,19 @@ export function Ev2Table({
                       >
                         <span className="t-acc flex size-4 items-center justify-center" data-open={isOpen}><span className="t-acc-chevron"><Icons.ChevronDown className="size-4" /></span></span>
                       </button>
-                      {/* Photos to review: a violet dot in a fixed slot before the name, so every name lines up. It fades out once reviewed. */}
-                      <span className="flex w-4 flex-none items-center justify-center" title={needsReview(m) ? "Action needed: photos to review" : undefined}>
-                        <ActionNeeded show={needsReview(m)} />
-                        {needsReview(m) && <span className="sr-only">Action needed, photos to review: </span>}
-                      </span>
                       <button
                         type="button" onClick={() => toggleExpanded(m.id)} title={m.name} aria-expanded={isOpen}
                         className="block min-w-0 cursor-pointer truncate text-left font-medium focus-visible:rounded focus-visible:outline-3 focus-visible:outline-ring/50"
                       >
                         {m.name}
                       </button>
+                      {/* Action needed (photos to review): after the name, so the chevron-to-name gap and the names stay the same on every row. */}
+                      {needsReview(m) && (
+                        <span className="ml-1 flex flex-none" title="Action needed: photos to review">
+                          <ActionNeeded show />
+                          <span className="sr-only">Action needed, photos to review</span>
+                        </span>
+                      )}
                     </div>
                   </TableCell>
                   <TableCell className={`${td} tabular-nums`}>
@@ -405,13 +407,12 @@ export function Ev2Table({
                       {/* Only the Name column is pinned (and its divider sits where the mission's does); Tasks, Owner, Field stay empty. */}
                       <TableCell className={`${sub} ${pinnedCell} ${pinEdge} left-9 !text-foreground`}>
                         {cell(
-                          <span title={t.name} className="relative flex max-w-full items-center gap-2 pl-[32px]">
-                            {/* Violet dot (same size and slot as the mission's): this task's photos wait for review; fades out once decided. */}
-                            <span className="absolute top-1/2 left-[12px] flex -translate-y-1/2"><ActionNeeded show={review} /></span>
-                            {review && <span className="sr-only">Action needed, photos to review: </span>}
+                          <span title={t.name} className="relative flex max-w-full items-center gap-2 pl-[12px]">
                             <Icons.Camera className="size-3.5 flex-none text-muted-foreground" />
                             <span className="truncate">{t.name}</span>
                             {t.photos > 0 && <span className="flex-none text-muted-foreground">· {t.photos} {t.photos === 1 ? "photo" : "photos"}</span>}
+                            {/* Action needed, after the name like the mission's. */}
+                            {review && <span className="flex flex-none" title="Action needed: photos to review"><ActionNeeded show /><span className="sr-only">Action needed, photos to review</span></span>}
                           </span>,
                         )}
                       </TableCell>

@@ -16,6 +16,9 @@ import { MissionsToolbar } from "./missions-toolbar";
 import { PageHeader } from "./page-header";
 import { tasksOf } from "./tasks";
 
+/** The version switcher strip. Off while only Evenlode v7 is shown. */
+const SHOW_COMPARE = false;
+
 export default function MissionAdminPage() {
   const [version, setVersion] = useVersion();
   const [placement, setPlacement] = useState<FilterPlacement>("table");
@@ -92,7 +95,8 @@ export default function MissionAdminPage() {
 
   return (
     <TooltipProvider>
-      <CompareBar version={version} onVersionChange={setVersion} placement={placement} onPlacementChange={setPlacement} />
+      {/* Compare bar hidden: only v7 is shown. Set SHOW_COMPARE to bring it back (and restore the 44px offsets). */}
+      {SHOW_COMPARE && <CompareBar version={version} onVersionChange={setVersion} placement={placement} onPlacementChange={setPlacement} />}
       {version === "current" && <CurrentVersionPage />}
       {/* Evenlode: its own page and data. The key gives the empty state a fresh page. */}
       {version === "evenlode4" && <Evenlode4Page key={version} placement={placement} />}

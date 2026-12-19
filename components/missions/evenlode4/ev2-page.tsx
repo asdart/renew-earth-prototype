@@ -192,7 +192,7 @@ export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", 
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [statusH, setStatusH] = useState(0);
   // How much of the map the open sheet covers, so the map keeps the fields visible above it.
-  const sheetH = sheet === "peek" ? PEEK : sheet === "half" ? Math.round((typeof window === "undefined" ? 700 : window.innerHeight - 108) * 0.52) : 10000;
+  const sheetH = sheet === "peek" ? PEEK : sheet === "half" ? Math.round((typeof window === "undefined" ? 700 : window.innerHeight - 64) * 0.52) : 10000;
   const covered = statusOpen ? Math.max(statusH, PEEK) : sheetH;
   const toggleStatus = (st: EvStatus) => setFilters((f) => ({ ...f, statuses: f.statuses.includes(st) ? f.statuses.filter((x) => x !== st) : [...f.statuses, st] }));
   // Tapping a pin: raise the sheet and open that mission's card.
@@ -213,8 +213,8 @@ export function Evenlode2Page({ placement, mapMode = "pins", pinTone = "vivid", 
             title={EV_SITE_NAME} back={false} muted onAddMission={() => setCreating(true)}
             onMenu={() => setNavOpen(true)} onMobileMore={() => setMoreOpen(true)}
           />
-          {/* Below the Compare bar (44px) and the header (64px): the map fills the screen, the sheet slides over it. */}
-          <div className="fixed inset-x-0 top-[108px] bottom-0">
+          {/* Below the header (64px): the map fills the screen, the sheet slides over it. */}
+          <div className="fixed inset-x-0 top-16 bottom-0">
             <EvMap
               fill insetBottom={covered} onOpenStatus={() => setStatusOpen(true)} controlsOffset={sheet === "peek" && !statusOpen ? 72 : 0}
               missions={visible} showCompleted openMissionId={focusRequest && all.find((m) => m.id === focusRequest.id)?.field ? focusRequest.id : null} hoverMissionId={null}
